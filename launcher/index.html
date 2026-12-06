@@ -498,11 +498,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
     });
   }
 
-  /* ---- settings: settings.html in a frame over the dock, removed again on Back ---- */
+  /* ---- settings: settings-tv.html in a frame over the dock, removed again on Back ---- */
   function openSettings() {
     var f = document.createElement('iframe');
     f.id = 'settings';
-    f.src = 'settings.html?tv=1';
+    f.src = 'settings-tv.html';
     f.onload = function () { try { f.contentWindow.focus(); } catch (e) {} };
     document.body.appendChild(f);
     f.style.display = 'block';

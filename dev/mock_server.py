@@ -100,6 +100,20 @@ class H(BaseHTTPRequestHandler):
             if data:
                 return self.send(200, data, TYPES['.js'])
             return self.send(404, 'console.error("home-kit.js: give --kit or --tv")', TYPES['.js'])
+        if p.startswith('/assets/'):   # Glasshouse's fonts and qr.js, from the checkout beside --kit, else the TV
+            f = os.path.normpath(os.path.join(os.path.dirname(ARGS.kit), p[len('/assets/'):]))
+            if f.startswith(os.path.dirname(ARGS.kit) + os.sep) and os.path.isfile(f):
+                ctype = {'.ttf': 'font/ttf'}.get(os.path.splitext(f)[1], TYPES.get(os.path.splitext(f)[1], 'application/octet-stream'))
+                return self.send(200, open(f, 'rb').read(), ctype)
+            data, ctype = tv_get(p)
+            return self.send(200, data, ctype) if data else self.send(404, {'ok': False, 'error': 'not found'})
+        if p == '/api/caps':   # only the address a phone can reach; Glasshouse's token is never passed on
+            data, _ = tv_get('/api/caps')
+            try:
+                origin = json.loads(data).get('origin') if data else None
+            except ValueError:
+                origin = None
+            return self.send(200, {'ok': True, 'origin': origin})
         if p == '/api/home/catalogue':
             data, _ = tv_get('/api/home/catalogue')
             return self.send(200, data or FAKE_CATALOGUE)

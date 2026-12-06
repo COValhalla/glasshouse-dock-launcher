@@ -1,0 +1,607 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Dock settings</title>
+<!-- Glasshouse Dock settings on the TV, in a frame over the dock (Down,
+     Settings). Laid out like Glasshouse's own TV dashboard, so it reads as part
+     of the same system: sections along the top (Left and Right), rows of a
+     label and its value (Up and Down), what the selected row means on the right,
+     OK to change it, Back to leave. A phone uses settings.html instead.
+     Every change is saved at once, through Glasshouse's launcher storage. ES5. -->
+<style>
+/* Glasshouse's TV look, after its dashboard.html: Manrope on true black, white
+   at opacity steps, colour only for state (green: on, or what OK does). The
+   fonts are Glasshouse's own, served by the TV; without them, a plain face. */
+@font-face{font-family:'Manrope';src:url('/assets/fonts/Manrope-Regular.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:'Manrope';src:url('/assets/fonts/Manrope-SemiBold.ttf') format('truetype');font-weight:600;font-display:swap}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;background:#000;overflow:hidden}
+body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+
+#stage{width:100%;height:100vh;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;padding:5vh 0 5vh 8vw}
+#top{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;
+  -webkit-flex:0 0 auto;flex:0 0 auto;margin:0 4vw 3.4vh 0}
+#clock{font-size:4.4vh;line-height:1;letter-spacing:.01em;opacity:.65}
+#name{font-weight:600;font-size:1.7vh;letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+
+#tabs{display:-webkit-flex;display:flex;-webkit-align-items:baseline;align-items:baseline;-webkit-flex:0 0 auto;flex:0 0 auto;
+  margin:-1.2vh 4vw 3.2vh 0;padding:1.2vh 0;white-space:nowrap;overflow:hidden}
+.tab{display:inline-block;font-size:4.2vh;line-height:1;letter-spacing:.01em;color:rgba(255,255,255,.5);transition:color .22s ease;
+  -webkit-flex:0 0 auto;flex:0 0 auto;padding-right:2.8vw;cursor:pointer}
+.tab:last-child{padding-right:0}
+/* a hidden bold copy sets each tab's width, so bolding the selected one moves nothing */
+.tab::after{content:attr(data-label);display:block;font-weight:600;height:0;overflow:hidden;visibility:hidden}
+.tab.on{color:#fff;font-weight:600}
+
+#main{-webkit-flex:1 1 auto;flex:1 1 auto;display:-webkit-flex;display:flex;overflow:hidden;padding-right:4vw;min-height:0}
+#list{-webkit-flex:1 1 62%;flex:1 1 62%;overflow:hidden;position:relative}
+#rows{position:absolute;left:0;right:0;top:0;-webkit-transition:-webkit-transform .28s cubic-bezier(.4,0,.2,1);transition:transform .28s cubic-bezier(.4,0,.2,1)}
+
+/* the selected row's explainer */
+#hint{-webkit-flex:0 0 31%;flex:0 0 31%;margin-left:2.6vw;-webkit-align-self:center;align-self:center;border-left:1px solid rgba(255,255,255,.14);
+  padding-left:2.4vw;opacity:0;transition:opacity .22s ease}
+#hint.on{opacity:1}
+.h-title{font-weight:600;font-size:3.4vh;line-height:1.15;margin-bottom:1.6vh}
+.h-body{font-size:2.1vh;line-height:1.65;color:rgba(255,255,255,.68)}
+.h-peek{display:none;margin-top:2.2vh}
+.h-peek.on{display:block}
+.h-peek span{display:block;font-size:2.3vh;line-height:1.7;color:rgba(255,255,255,.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h-peek span.cur{color:#fff;font-weight:600}
+.h-act{font-weight:600;font-size:1.7vh;letter-spacing:.14em;text-transform:uppercase;margin-top:2.4vh;color:#1ec15f;line-height:1.6}
+.h-act.ro{color:rgba(255,255,255,.5)}
+.h-qr{margin-top:2.4vh;display:none}
+.h-qr.on{display:block}
+.h-qr svg{width:15vh;height:15vh;display:block;background:#fff;padding:1vh;border-radius:.6vh}
+.h-url{font-size:1.6vh;color:rgba(255,255,255,.55);margin-top:1.2vh;word-break:break-all}
+
+/* A row is a label and its value. The selected one is full white and slightly
+   larger; the rest recede. The right padding is the scroll arrows' lane. */
+.row{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;
+  height:7.6vh;padding-right:3.4vw;opacity:.55;cursor:pointer;
+  transition:opacity .22s ease,transform .22s ease;-webkit-transform-origin:left center;transform-origin:left center}
+.row.sel{opacity:1;-webkit-transform:scale(1.03);transform:scale(1.03)}
+.lbl{font-weight:400;font-size:3.1vh;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;-webkit-flex:1 1 auto;flex:1 1 auto}
+.val{font-size:3.1vh;color:rgba(255,255,255,.75);text-align:right;white-space:nowrap;padding-left:2vw;-webkit-flex:0 0 auto;flex:0 0 auto}
+.row.sel .lbl{font-weight:600}
+.row.sel .val{font-weight:600;color:rgba(255,255,255,.9)}
+.val.on,.row.sel .val.on{color:#1ec15f}
+.val.off{color:rgba(255,255,255,.45)}
+/* opens a list of its own; the way back is that list's first row, marked the other way */
+.val.opens::after{content:'\203A';display:inline-block;margin-left:1.1vw}
+.row.back .lbl span.arrow{margin-right:1.1vw}
+/* the gutter dot: rows OK changes, green on the selected one */
+.lbl::before{content:'';display:inline-block;width:.9vh;height:.9vh;border-radius:50%;margin-right:1.6vh;vertical-align:middle;background:transparent;transition:background .22s ease}
+.row.doable .lbl::before{background:rgba(255,255,255,.45)}
+.row.doable.sel .lbl::before{background:#1ec15f}
+.row.head{height:5.4vh;opacity:1;-webkit-transform:none;transform:none;cursor:default;-webkit-align-items:flex-end;align-items:flex-end;padding-bottom:.6vh}
+.row.head .lbl{font-weight:600;font-size:1.5vh;letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.row.head .lbl::before{display:none}
+/* an app's icon or a colour beside a name */
+.ic{display:inline-block;width:4.4vh;height:4.4vh;border-radius:.8vh;vertical-align:middle;margin-right:1.4vh;background:rgba(255,255,255,.08);object-fit:contain}
+.ic.ph{text-align:center;line-height:4.4vh;font-size:2vh;font-weight:600;color:rgba(255,255,255,.7)}
+.sw{display:inline-block;width:2.2vh;height:2.2vh;border-radius:50%;vertical-align:middle;margin:-.3vh 1.2vh 0 0;border:1px solid rgba(255,255,255,.35)}
+/* Darken being adjusted: its value over a bar of its range */
+.row.tall{height:10.2vh}
+.val .bar{display:block;position:relative;width:22vw;height:.5vh;margin-top:1vh;background:rgba(255,255,255,.18);border-radius:.25vh}
+.val .bar i{position:absolute;left:0;top:0;bottom:0;background:#1ec15f;border-radius:.25vh}
+.val .bar b{position:absolute;top:50%;width:1.8vh;height:1.8vh;margin:-.9vh 0 0 -.9vh;border-radius:50%;background:#fff}
+/* typing a city */
+.val input{font:inherit;font-weight:400;color:#fff;background:transparent;border:0;border-bottom:2px solid rgba(255,255,255,.35);
+  width:24vw;padding:.4vh 0;outline:none;text-align:right}
+.row.sel .val input{border-bottom-color:#1ec15f}
+
+/* the paintings, as a grid of their own */
+#grid{position:absolute;left:0;right:0;top:0;-webkit-transition:-webkit-transform .28s cubic-bezier(.4,0,.2,1);transition:transform .28s cubic-bezier(.4,0,.2,1);font-size:0}
+#grid .th{display:inline-block;position:relative;width:22vh;height:12.4vh;margin:0 1.6vh 1.6vh 0;border-radius:.8vh;overflow:hidden;
+  background:rgba(255,255,255,.08);opacity:.55;cursor:pointer;transition:opacity .22s ease,transform .22s ease}
+#grid .th img{width:100%;height:100%;object-fit:cover;display:block}
+#grid .th.sel{opacity:1;-webkit-transform:scale(1.06);transform:scale(1.06);box-shadow:0 0 0 .4vh #fff}
+#grid .th.cur::after{content:'';position:absolute;right:1vh;bottom:1vh;width:1.4vh;height:1.4vh;border-radius:50%;background:#1ec15f;box-shadow:0 0 0 .3vh #000}
+
+.more{position:absolute;right:0;font-size:2.4vh;color:rgba(255,255,255,.5);opacity:0;transition:opacity .2s;pointer-events:none}
+.more.on{opacity:1}
+#moreUp{top:0}
+#moreDown{bottom:0}
+#flash{position:absolute;right:8vw;bottom:5vh;font-size:2.2vh;color:rgba(255,255,255,.85);opacity:0;transition:opacity .3s}
+#flash.on{opacity:1}
+#flash.bad{color:#ff6b6b}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="top"><div id="clock"></div><div id="name">Glasshouse Dock</div></div>
+  <div id="tabs"></div>
+  <div id="main">
+    <div id="list"><div id="rows"></div><div id="grid"></div><div class="more" id="moreUp">&#9650;</div><div class="more" id="moreDown">&#9660;</div></div>
+    <div id="hint">
+      <div class="h-title" id="hTitle"></div>
+      <div class="h-body" id="hBody"></div>
+      <div class="h-peek" id="hPeek"></div>
+      <div class="h-act" id="hAct"></div>
+      <div class="h-qr" id="hQr"><svg id="hQrSvg" xmlns="http://www.w3.org/2000/svg"></svg><div class="h-url" id="hUrl"></div></div>
+    </div>
+  </div>
+</div>
+<div id="flash"></div>
+<script src="dock-data.js"></script>
+<!-- Glasshouse's own QR encoder (qrDraw); if it is not there, no code is shown -->
+<script src="/assets/qr.js"></script>
+<script>
+(function () {
+  'use strict';
+  var D = window.DockData;
+  var $ = function (id) { return document.getElementById(id); };
+  var START = new Date().getTime();
+  var cfg = null, cat = { apps: [], inputs: [] }, paintings = [], version = '';
+  var loadFailed = false;   /* never save defaults over settings that could not be read */
+  var REPLACE = { apps: 1, row2: 1, tileColors: 1, icons: 1 };   /* saved whole, not merged */
+
+  var TILE_COLORS = [['', 'The app’s own'], ['#9361f0', 'Purple'], ['#28a9f0', 'Blue'], ['#17336a', 'Navy'], ['#1f6d4a', 'Green'],
+    ['#c4473d', 'Red'], ['#d68b2a', 'Orange'], ['#e2407a', 'Pink'], ['#3a3f4b', 'Grey'], ['#101411', 'Black'], ['#ffffff', 'White']];
+  var ACCENTS = [['#ffffff', 'White'], ['#ffd54a', 'Yellow'], ['#6ec1ff', 'Blue'], ['#9361f0', 'Purple'], ['#3ce08a', 'Green'], ['#ff6b6b', 'Red']];
+  var WALL_COLORS = [['#080b12', 'Night'], ['#14213d', 'Navy'], ['#1b4332', 'Forest'], ['#3c1642', 'Plum'], ['#5c2018', 'Brick'], ['#2b2d42', 'Slate']];
+  var GRADIENTS = [['dusk', 'Dusk'], ['aurora', 'Aurora'], ['sunset', 'Sunset']];
+  var SYSTEM = /^(com\.webos\.|com\.lge\.|org\.webosbrew\.|com\.tvweb\.|com\.palm\.)/;
+
+  /* ---- the address a phone can reach: this page's, unless that is the TV's own loopback ---- */
+  var lanOrigin = /^(127\.|localhost|\[::1\])/.test(location.host) ? null : location.protocol + '//' + location.host;
+  function phoneUrl() { return lanOrigin && lanOrigin + '/home/launcher/settings.html'; }
+  function dashUrl() { return lanOrigin && lanOrigin + '/'; }
+
+  /* ---- settings ---- */
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function get(k) { var o = cfg; k.split('.').forEach(function (p) { o = o == null ? o : o[p]; }); return o; }
+  function setObj(k, v) { var parts = k.split('.'), out = {}, o = out; parts.forEach(function (p, i) { if (i === parts.length - 1) o[p] = v; else { o[p] = {}; o = o[p]; } }); return out; }
+  function copy(o) { return JSON.parse(JSON.stringify(o)); }
+  function save(change, said) {
+    if (loadFailed) return flash('Not saved: Glasshouse did not answer. Reopen settings and try again.', true);
+    var next = copy(cfg);
+    Object.keys(change).forEach(function (k) {
+      var v = change[k];
+      if (!REPLACE[k] && v && typeof v === 'object' && !Array.isArray(v) && next[k] && typeof next[k] === 'object') next[k] = D.merge(next[k], v);
+      else next[k] = v;
+    });
+    cfg = D.clean(next);
+    render();
+    D.save(cfg, function (err) { flash(err ? 'Could not save: ' + err.message : said || 'Saved', !!err); });
+  }
+
+  function byId(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+  function kindOf(e) { return e.split(':')[0]; }
+  function idOf(e) { return e.slice(kindOf(e).length + 1); }
+  function title(e) {
+    var k = kindOf(e), id = idOf(e), x;
+    if (k === 'app') { x = byId(cat.apps, id); return x ? x.title : id; }
+    if (k === 'dev') { x = byId(cat.inputs, id); return x ? x.title : id; }
+    return { settings: 'Settings', allapps: 'All apps', lghome: 'LG Home' }[id] || id;
+  }
+  function icon(e) {
+    var k = kindOf(e), id = idOf(e);
+    if (cfg.icons[e]) return '<img class="ic" src="' + esc(cfg.icons[e]) + '" alt="">';
+    if (k === 'app') {
+      var a = byId(cat.apps, id), u = (a && a.icon) || '';
+      if (u) return '<img class="ic" src="' + esc(u + (u.indexOf('?') >= 0 ? '&' : '?') + 'v=' + START) + '" alt="">';
+      return '<span class="ic ph">' + esc(String((a && a.title) || id).charAt(0).toUpperCase()) + '</span>';
+    }
+    return '<span class="ic ph">' + (k === 'dev' ? 'IN' : '&#9881;') + '</span>';
+  }
+  function swatch(c) { return '<i class="sw" style="background:' + (c || 'linear-gradient(135deg,#9361f0,#28a9f0)') + '"></i>'; }
+  function dockEntries() {
+    return cfg.apps.length ? cfg.apps.slice() : cat.apps.filter(function (a) { return !a.hidden && !SYSTEM.test(a.id); })
+      .slice(0, 6).map(function (a) { return 'app:' + a.id; });
+  }
+  function painting(id) { for (var i = 0; i < paintings.length; i++) if (paintings[i].id === id) return paintings[i]; return null; }
+
+  /* ---- rows ----
+     { head } a heading; otherwise { label, value (html), hint, act, press,
+     opens, peek: [names] and cur, qr: address, adjust: {...}, input } */
+  function head(label) { return { head: true, label: label }; }
+  function find(opts, v) { for (var i = 0; i < opts.length; i++) if (String(opts[i][0]) === String(v)) return i; return -1; }
+  /* OK steps to the next choice; the explainer lists them all */
+  function choice(label, key, opts, hint, sw) {
+    var i = find(opts, get(key)), next = opts[(i + 1) % opts.length];
+    return {
+      label: label, hint: hint, peek: opts.map(function (o) { return o[1]; }), cur: i,
+      value: i < 0 ? esc(String(get(key))) : (sw ? swatch(opts[i][0]) : '') + esc(opts[i][1]),
+      press: 'Press OK for ' + next[1], act: function () { save(setObj(key, next[0])); }
+    };
+  }
+  function toggle(label, key, hint) {
+    var on = !!get(key);
+    return { label: label, hint: hint, value: on ? 'On' : 'Off', cls: on ? 'on' : 'off',
+      press: on ? 'Press OK to switch off' : 'Press OK to switch on', act: function () { save(setObj(key, !on)); } };
+  }
+  function back(to) { return { label: to, back: true, hint: 'Back to ' + to + '.', press: 'Press OK to go back', act: close }; }
+
+  function dockRows() {
+    var list = dockEntries(), r = [head('In the dock, left to right')];
+    list.forEach(function (e, i) {
+      r.push({ label: title(e), pic: icon(e), value: cfg.tileColors[e] && cfg.style === 'tiles' ? swatch(cfg.tileColors[e]) : '', opens: true,
+        hint: 'Place ' + (i + 1) + ' of ' + list.length + '. Move it, give it a colour or take it out of the dock.',
+        press: 'Press OK to open', act: function () { open(entryView(e)); } });
+    });
+    if (!list.length) r.push({ label: 'Nothing in the dock yet', hint: 'Add an app or input below.' });
+    r.push(head('Add'));
+    if (list.length >= 8) r.push({ label: 'The dock is full', value: '8 of 8', hint: 'The dock holds eight. Take one out to add another.' });
+    else r.push({ label: 'Add an app or input', value: (8 - list.length) + ' free', opens: true,
+      hint: 'Any app or HDMI input that Glasshouse shows. The dock holds eight.', press: 'Press OK to choose', act: function () { open(addView()); } });
+    return r;
+  }
+
+  function entryView(e) {
+    return { title: title(e), sel: 2, rows: function () {
+      var list = dockEntries(), i = list.indexOf(e), r = [back('Dock')];
+      if (i < 0) return r.concat([{ label: title(e) + ' is no longer in the dock' }]);
+      function moveTo(j) { var l = dockEntries(), t = l[j]; l[j] = l[i]; l[i] = t; save({ apps: l }, 'Moved'); }
+      r.push(head(title(e)));
+      r.push(i > 0 ? { label: 'Move left', value: 'Place ' + (i + 1) + ' of ' + list.length, hint: 'One place towards the start of the dock. Press OK again to keep going.',
+        press: 'Press OK to move it left', act: function () { moveTo(i - 1); } }
+        : { label: 'Move left', value: 'First', hint: 'Already first in the dock.' });
+      r.push(i < list.length - 1 ? { label: 'Move right', value: 'Place ' + (i + 1) + ' of ' + list.length, hint: 'One place towards the end of the dock. Press OK again to keep going.',
+        press: 'Press OK to move it right', act: function () { moveTo(i + 1); } }
+        : { label: 'Move right', value: 'Last', hint: 'Already last in the dock.' });
+      var c = find(TILE_COLORS, cfg.tileColors[e] || ''), nc = TILE_COLORS[(c + 1) % TILE_COLORS.length];
+      r.push({ label: 'Tile colour', value: swatch(TILE_COLORS[c][0]) + esc(TILE_COLORS[c][1]), peek: TILE_COLORS.map(function (o) { return o[1]; }), cur: c,
+        hint: 'The colour of its tile' + (cfg.style === 'tiles' ? '.' : ', shown with the Colour tiles style (Look, Style).'),
+        press: 'Press OK for ' + nc[1], act: function () {
+          var tc = copy(cfg.tileColors); if (nc[0]) tc[e] = nc[0]; else delete tc[e]; save({ tileColors: tc });
+        } });
+      if (cfg.icons[e]) r.push({ label: 'Icon', value: 'Your own', hint: 'A picture of your own, set on a phone.',
+        press: 'Press OK to put back the app’s icon', act: function () { var ic = copy(cfg.icons); delete ic[e]; save({ icons: ic }); } });
+      else r.push({ label: 'Icon', value: 'The app’s', hint: 'A picture of your own can be set from a phone: scan the code, then use the pencil under this app.', qr: phoneUrl() });
+      r.push({ label: 'Take out of the dock', hint: 'It stays on the TV, and in All apps.', press: 'Press OK to take it out', act: function () {
+        var l = dockEntries(); l.splice(l.indexOf(e), 1); close(); save({ apps: l }, 'Taken out');
+      } });
+      return r;
+    } };
+  }
+
+  function addView() {
+    return { title: 'Add', sel: 2, rows: function () {
+      var list = dockEntries(), inDock = {}, r = [back('Dock')];
+      list.forEach(function (e) { inDock[e] = 1; });
+      if (list.length >= 8) return r.concat([{ label: 'The dock is full', value: '8 of 8', hint: 'Take one out to add another.' }]);
+      function add(e) { return { label: title(e), pic: icon(e), hint: 'Adds it at the end of the dock, place ' + (list.length + 1) + '.',
+        press: 'Press OK to add it', act: function () { var l = dockEntries(); l.push(e); save({ apps: l }, 'Added'); } }; }
+      var apps = cat.apps.filter(function (a) { return !a.hidden && !inDock['app:' + a.id]; });
+      var ins = cat.inputs.filter(function (d) { return !d.unused && !d.hidden && !inDock['dev:' + d.id]; });
+      if (apps.length) { r.push(head('Apps')); apps.forEach(function (a) { r.push(add('app:' + a.id)); }); }
+      if (ins.length) { r.push(head('Inputs')); ins.forEach(function (d) { r.push(add('dev:' + d.id)); }); }
+      return r;
+    } };
+  }
+
+  function lookRows() {
+    return [head('Tiles'),
+      choice('Style', 'style', [['tiles', 'Colour tiles'], ['glass', 'Glass'], ['liquid', 'Liquid glass'], ['clear', 'Icons only']],
+        'How each app is drawn. Colour tiles take the app’s colour, or one you choose under Dock.'),
+      choice('Size', 'size', [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large']], 'How big the tiles are.'),
+      choice('Position', 'position', [['bottom', 'Bottom'], ['middle', 'Middle']], 'Where the dock sits on the screen.'),
+      toggle('Frosted bar', 'bar', 'A blurred bar behind the dock. The blur costs the TV some drawing work; off is lighter.'),
+      choice('Names under the icons', 'labels', [[true, 'Always'], ['focus', 'When selected'], [false, 'Never']], 'Each app’s name under its tile.'),
+      head('Around the dock'),
+      choice('Highlight colour', 'accent', ACCENTS, 'The ring around the selected tile.', true),
+      toggle('“More” hint', 'hint', 'A small reminder under the dock that Down opens Settings, All apps and LG Home.')];
+  }
+
+  function bgRows() {
+    var w = cfg.wallpaper, types = [['gallery', 'Paintings'], ['glasshouse', 'Glasshouse'], ['color', 'Colour'], ['gradient', 'Gradient']];
+    var ti = find(types, w.type), nt = types[(ti + 1) % types.length][0];
+    var r = [head('Picture'), {
+      label: 'Background', value: esc(types[ti][1]), peek: types.map(function (o) { return o[1]; }), cur: ti,
+      hint: 'What is behind the dock: one of 27 paintings, Glasshouse’s own background, a plain colour or a gradient.',
+      press: 'Press OK for ' + types[(ti + 1) % types.length][1], act: function () {
+        save({ wallpaper: { type: nt, value: nt === 'gallery' ? 'rotate' : nt === 'color' ? WALL_COLORS[0][0] : nt === 'gradient' ? GRADIENTS[0][0] : '' } });
+      } }];
+    if (w.type === 'gallery') {
+      var rot = w.value === 'rotate', p = painting(w.value);
+      r.push({ label: 'Painting', value: rot ? 'A new one regularly' : 'Always the same', peek: ['A new one regularly', 'Always the same'], cur: rot ? 0 : 1,
+        hint: rot ? 'The paintings take turns.' : 'The one painting you chose.',
+        press: rot ? 'Press OK to keep to one' : 'Press OK to take turns',
+        act: function () { save({ wallpaper: { value: rot ? (paintings[0] || {}).id || 'rotate' : 'rotate' } }); } });
+      if (rot) r.push(choice('Change every', 'wallpaper.every', [[10, '10 minutes'], [30, '30 minutes'], [60, 'Hour']], 'How long each painting stays.'));
+      else r.push({ label: 'Which painting', value: esc(p ? p.title : 'None'), opens: true,
+        hint: p ? p.title + ', ' + p.artist + '.' : 'Choose one of the 27.', press: 'Press OK to choose', act: function () { open(gridView()); } });
+      r.push(toggle('Title and painter', 'wallpaper.caption', 'The painting’s title and painter, small in a corner.'));
+    } else if (w.type === 'glasshouse') {
+      r.push({ label: 'Glasshouse’s background', value: 'Time of day', qr: dashUrl(),
+        hint: 'The background Glasshouse Home uses for the time of day. To use your own pictures, upload them in the Glasshouse dashboard: Home, Background, Your own.' });
+    } else if (w.type === 'color') {
+      r.push(choice('Colour', 'wallpaper.value', WALL_COLORS, 'A plain colour behind the dock.', true));
+    } else {
+      r.push(choice('Gradient', 'wallpaper.value', GRADIENTS, 'A soft gradient behind the dock.'));
+    }
+    r.push(head('Over the picture'));
+    var pct = Math.round(cfg.dim * 100), adj = adjusting && adjusting.key === 'dim';
+    r.push({ label: 'Darken', adjust: { key: 'dim', min: 0, max: 0.7, step: 0.05 }, tall: adj,
+      value: (adj ? Math.round(adjusting.v * 100) : pct) + '%' + (adj ? bar(adjusting.v / 0.7) : ''),
+      hint: 'Dims the picture so the clock and tiles stand out. 0% leaves it as it is.',
+      press: adj ? 'Left and Right to change, OK when done' : 'Press OK to change' });
+    return r;
+  }
+  function bar(f) { f = Math.max(0, Math.min(1, f)); return '<span class="bar"><i style="width:' + (f * 100) + '%"></i><b style="left:' + (f * 100) + '%"></b></span>'; }
+
+  function gridView() { return { title: 'Paintings', grid: true, sel: Math.max(0, paintings.indexOf(painting(cfg.wallpaper.value))) }; }
+
+  function clockRows() {
+    return [head('Clock'),
+      toggle('Clock', 'clock.show', 'The time over the picture.'),
+      choice('Where', 'clock.position', [['top-left', 'Top left'], ['top-center', 'Top'], ['top-right', 'Top right'], ['center', 'Centre'], ['bottom-right', 'Above the dock']], 'Where on the screen the clock sits.'),
+      choice('Format', 'clock.format', [['24', '24-hour'], ['12', '12-hour']], '13:00 or 1:00 PM.'),
+      choice('Size', 'clock.size', [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large'], ['huge', 'Huge']], 'How big the clock is.'),
+      toggle('Seconds', 'clock.seconds', 'Seconds after the minutes.'),
+      toggle('Date', 'clock.date', 'The day and date under the time.'),
+      toggle('Greeting', 'greeting', '“Good evening” and the like, by the time of day.')];
+  }
+
+  function weatherRows() {
+    var w = cfg.weather;
+    return [head('Weather'),
+      toggle('Weather', 'weather.show', w.place ? 'Today’s high and low for ' + w.place + ', under the clock.' : 'Today’s high and low, under the clock. Choose a city first.'),
+      { label: 'City', value: esc(w.place || 'None yet'), opens: true, hint: 'Where the forecast is for.', press: 'Press OK to search', act: function () { open(cityView()); } },
+      choice('Units', 'weather.units', [['c', '°C'], ['f', '°F']], 'Celsius or Fahrenheit.'),
+      head('Source'),
+      { label: 'Open-Meteo', value: 'Free, no account', hint: 'Forecasts from open-meteo.com. Only the city’s position is sent, never anything about you or the TV.' }];
+  }
+
+  var places = null, placeNote = '';
+  function cityView() {
+    places = null; placeNote = '';
+    return { title: 'City', sel: 2, rows: function () {
+      var r = [back('Weather'), head('Search'), { label: 'City', input: true, hint: 'Type a city with the remote, then press OK to search.', press: 'Press OK to search' }];
+      if (placeNote) r.push({ label: placeNote });
+      if (places && places.length) {
+        r.push(head('Choose one'));
+        places.forEach(function (p) {
+          r.push({ label: p.label, hint: 'Shows the weather for ' + p.label + '.', press: 'Press OK to choose', act: function () {
+            close(); save({ weather: { show: true, place: p.name, lat: p.lat, lon: p.lon } }, 'Weather for ' + p.name);
+          } });
+        });
+      }
+      return r;
+    } };
+  }
+  function findPlace(q) {
+    q = String(q || '').replace(/^\s+|\s+$/g, '');
+    if (!q) return;
+    placeNote = 'Searching…'; places = null; render();
+    var x = new XMLHttpRequest();
+    x.open('GET', 'https://geocoding-api.open-meteo.com/v1/search?count=6&name=' + encodeURIComponent(q));
+    x.timeout = 10000;
+    x.onload = function () {
+      var res = []; try { res = JSON.parse(x.responseText).results || []; } catch (e) {}
+      places = res.map(function (p) { return { name: p.name, lat: p.latitude, lon: p.longitude,
+        label: p.name + (p.admin1 ? ', ' + p.admin1 : '') + (p.country ? ', ' + p.country : '') }; });
+      placeNote = places.length ? '' : 'No city by that name';
+      render();
+    };
+    x.onerror = x.ontimeout = function () { placeNote = 'Open-Meteo did not answer'; render(); };
+    x.send();
+  }
+
+  function moreRows() {
+    return [head('On a phone'),
+      { label: 'These settings on a phone', value: 'Scan the code', qr: phoneUrl(),
+        hint: 'The same settings in a phone’s browser, on the same Wi-Fi. Easier for typing, and for your own icons.' },
+      head('In Glasshouse'),
+      { label: 'Turning on into Home', value: 'Home tab', qr: dashUrl(), hint: 'In the Glasshouse dashboard: Home, Open Home at power-on.' },
+      { label: 'Which apps and inputs show', value: 'Home tab', qr: dashUrl(), hint: 'In the Glasshouse dashboard: Home, Rows and tiles. Hidden ones are left out here too.' },
+      { label: 'Apps LG keeps loaded', value: 'Apps tab', qr: dashUrl(), hint: 'In the Glasshouse dashboard: Apps, Apps kept ready in the background.' },
+      { label: 'LG’s background services', value: 'Apps tab', qr: dashUrl(), hint: 'In the Glasshouse dashboard: Apps, Turn off background services.' },
+      head('About'),
+      { label: 'Glasshouse Dock', value: esc(version ? 'Version ' + version : ''), hint: 'A Glasshouse custom launcher. Not part of Glasshouse itself.' }];
+  }
+
+  var TABS = [
+    { label: 'Dock', rows: dockRows }, { label: 'Look', rows: lookRows }, { label: 'Background', rows: bgRows },
+    { label: 'Clock', rows: clockRows }, { label: 'Weather', rows: weatherRows }, { label: 'More', rows: moreRows }];
+  var tab = 0, stack = [], rows = [], adjusting = null, scroll = 0;
+  function view() { return stack.length ? stack[stack.length - 1] : TABS[tab]; }
+  function open(v) { stack.push(v); v.sel = v.sel || 0; scroll = 0; render(); }
+  function close() { stack.pop(); scroll = 0; render(); }
+
+  /* ---- drawing ---- */
+  function render() {
+    if (!cfg) return;
+    $('tabs').innerHTML = TABS.map(function (t, i) {
+      return '<span class="tab' + (i === tab ? ' on' : '') + '" data-tab="' + i + '" data-label="' + esc(t.label) + '">' + esc(t.label) + '</span>';
+    }).join('');
+    var v = view();
+    if (v.grid) return renderGrid(v);
+    $('grid').innerHTML = ''; $('rows').style.display = '';
+    rows = v.rows();
+    var focused = document.activeElement && document.activeElement.id === 'cityQ' ? $('cityQ').value : null;
+    v.sel = settle(v.sel || 0, 1);
+    $('rows').innerHTML = rows.map(function (r, i) {
+      if (r.head) return '<div class="row head"><span class="lbl">' + esc(r.label) + '</span></div>';
+      var doable = r.act || r.adjust || r.input;
+      var val = r.input ? '<input type="text" id="cityQ" placeholder="Type a city">'
+        : (r.value || '');
+      return '<div class="row' + (doable ? ' doable' : '') + (r.back ? ' back' : '') + (r.tall ? ' tall' : '') + (i === v.sel ? ' sel' : '') + '" data-i="' + i + '">' +
+        '<span class="lbl">' + (r.back ? '<span class="arrow">‹</span>' : '') + (r.pic || '') + esc(r.label) + '</span>' +
+        '<span class="val' + (r.cls ? ' ' + r.cls : '') + (r.opens ? ' opens' : '') + '">' + val + '</span></div>';
+    }).join('');
+    if (focused !== null && $('cityQ')) $('cityQ').value = focused;
+    select(v.sel);
+  }
+  /* the nearest row that is not a heading, from i in direction d */
+  function settle(i, d) {
+    i = Math.max(0, Math.min(rows.length - 1, i));
+    for (var j = i; j >= 0 && j < rows.length; j += d) if (!rows[j].head) return j;
+    for (j = i; j >= 0 && j < rows.length; j -= d) if (!rows[j].head) return j;
+    return 0;
+  }
+  function select(i) {
+    var v = view(), els = $('rows').children;
+    v.sel = i;
+    for (var k = 0; k < els.length; k++) els[k].className = els[k].className.replace(/ sel\b/, '') + (k === i ? ' sel' : '');
+    var r = rows[i], el = els[i];
+    var q = $('cityQ');
+    if (q) { if (r && r.input) q.focus(); else q.blur(); }
+    if (el) follow(el.offsetTop, el.offsetHeight, $('rows'));
+    hint(r);
+  }
+  /* keep the selection clear of the list's edges, the way Glasshouse's rows move */
+  function follow(top, h, box) {
+    var H = $('list').clientHeight, pad = Math.min(H / 4, h * 1.5), max = Math.max(0, box.scrollHeight - H);
+    if (top - pad < scroll) scroll = top - pad;
+    if (top + h + pad > scroll + H) scroll = top + h + pad - H;
+    scroll = Math.max(0, Math.min(max, scroll));
+    box.style.webkitTransform = box.style.transform = 'translateY(' + (-scroll) + 'px)';
+    $('moreUp').className = 'more' + (scroll > 1 ? ' on' : '');
+    $('moreDown').className = 'more' + (scroll < max - 1 ? ' on' : '');
+  }
+  function hint(r) {
+    if (!r) { $('hint').className = ''; return; }
+    $('hTitle').textContent = r.label;
+    $('hBody').textContent = r.hint || '';
+    var peek = r.peek || [];
+    $('hPeek').innerHTML = peek.map(function (n, i) { return '<span' + (i === r.cur ? ' class="cur"' : '') + '>' + esc(n) + '</span>'; }).join('');
+    $('hPeek').className = 'h-peek' + (peek.length ? ' on' : '');
+    var doable = r.act || r.adjust || r.input;
+    $('hAct').textContent = doable ? (r.press || 'Press OK to change') : 'View only';
+    $('hAct').className = 'h-act' + (doable ? '' : ' ro');
+    var qr = r.qr && typeof window.qrDraw === 'function' && window.qrDraw($('hQrSvg'), r.qr);
+    $('hQr').className = 'h-qr' + (qr ? ' on' : '');
+    $('hUrl').textContent = qr ? r.qr.replace(/^https?:\/\//, '') : '';
+    $('hint').className = 'on';
+  }
+
+  function renderGrid(v) {
+    $('rows').style.display = 'none'; rows = [];
+    var cur = cfg.wallpaper.value;
+    $('grid').innerHTML = paintings.map(function (p, i) {
+      return '<div class="th' + (i === v.sel ? ' sel' : '') + (p.id === cur ? ' cur' : '') + '" data-p="' + i + '"><img src="gallery/thumbs/' + encodeURIComponent(p.id) + '" alt=""></div>';
+    }).join('');
+    pick(v.sel);
+  }
+  function pick(i) {
+    var v = view(), els = $('grid').children;
+    if (!els.length) return;
+    i = Math.max(0, Math.min(els.length - 1, i));
+    v.sel = i;
+    for (var k = 0; k < els.length; k++) els[k].className = els[k].className.replace(/ sel\b/, '') + (k === i ? ' sel' : '');
+    follow(els[i].offsetTop, els[i].offsetHeight, $('grid'));
+    var p = paintings[i];
+    hint({ label: p.title, hint: p.artist + '.', press: p.id === cfg.wallpaper.value ? 'Showing now. Back to return' : 'Press OK to use this painting', act: true });
+  }
+  /* the thumbnail on the line above or below, nearest across */
+  function gridStep(d) {
+    var els = $('grid').children, a = els[view().sel], best = -1, bestD = 1e9, line = null;
+    for (var k = 0; k < els.length; k++) {
+      var t = els[k].offsetTop;
+      if (d > 0 ? t <= a.offsetTop : t >= a.offsetTop) continue;
+      if (line === null || (d > 0 ? t < line : t > line)) { line = t; best = -1; bestD = 1e9; }
+      if (t !== line) continue;
+      var dx = Math.abs(els[k].offsetLeft - a.offsetLeft);
+      if (dx < bestD) { bestD = dx; best = k; }
+    }
+    if (best >= 0) pick(best);
+  }
+
+  /* ---- what OK does ---- */
+  function ok() {
+    var v = view();
+    if (v.grid) { var p = paintings[v.sel]; close(); return save({ wallpaper: { type: 'gallery', value: p.id } }, 'Painting changed'); }
+    var r = rows[v.sel];
+    if (!r) return;
+    if (adjusting) { var a = adjusting; adjusting = null; return save(setObj(a.key, Math.round(a.v * 100) / 100)); }
+    if (r.adjust) { adjusting = { key: r.adjust.key, v: get(r.adjust.key), min: r.adjust.min, max: r.adjust.max, step: r.adjust.step }; return render(); }
+    if (r.input) return findPlace($('cityQ') && $('cityQ').value);
+    if (r.act) r.act();
+  }
+  function nudge(d) {
+    var a = adjusting;
+    a.v = Math.max(a.min, Math.min(a.max, Math.round((a.v + d * a.step) * 100) / 100));
+    render();
+  }
+  function goBack() {
+    if (adjusting) return ok();
+    if (stack.length) return close();
+    try { if (window.parent !== window && window.parent.DockLauncher) window.parent.DockLauncher.closeSettings(); } catch (e) {}
+  }
+  function switchTab(d) {
+    var t = tab + d;
+    if (t < 0 || t >= TABS.length) return;
+    tab = t; stack = []; scroll = 0; TABS[tab].sel = 0; render();
+  }
+
+  var flashT = null;
+  function flash(text, bad) {
+    var f = $('flash'); f.textContent = text; f.className = 'on' + (bad ? ' bad' : '');
+    clearTimeout(flashT); flashT = setTimeout(function () { f.className = ''; }, bad ? 3500 : 1400);
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (!cfg) return;
+    var k = e.keyCode, v = view(), typing = document.activeElement && document.activeElement.id === 'cityQ';
+    if (k === 461 || k === 27 || (k === 8 && !typing)) { e.preventDefault(); return goBack(); }
+    if (k === 13) { e.preventDefault(); return ok(); }
+    if (v.grid) {
+      if (k === 37) pick(v.sel - 1); else if (k === 39) pick(v.sel + 1); else if (k === 38) gridStep(-1); else if (k === 40) gridStep(1); else return;
+      return e.preventDefault();
+    }
+    if (adjusting && (k === 37 || k === 39)) { e.preventDefault(); return nudge(k === 39 ? 1 : -1); }
+    if (typing && (k === 37 || k === 39)) return;   /* the caret */
+    if (k === 38 || k === 40) {
+      e.preventDefault();
+      if (adjusting) { var a = adjusting; adjusting = null; save(setObj(a.key, a.v)); }
+      var d = k === 40 ? 1 : -1, n = settle(v.sel + d, d);
+      if (n !== v.sel && !rows[n].head) select(n);
+      return;
+    }
+    if (k === 37 || k === 39) {
+      e.preventDefault();
+      if (stack.length) { if (k === 37) close(); return; }   /* inside a list, Left is the way back */
+      switchTab(k === 39 ? 1 : -1);
+    }
+  });
+  /* the Magic Remote's pointer: hover selects, click is OK */
+  function closest(el, attr) { while (el && el !== document) { if (el.getAttribute && el.getAttribute(attr) !== null) return el; el = el.parentNode; } return null; }
+  document.addEventListener('mouseover', function (e) {
+    if (!cfg || adjusting) return;
+    var r = closest(e.target, 'data-i'), p = closest(e.target, 'data-p');
+    if (r && !rows[+r.getAttribute('data-i')].head && +r.getAttribute('data-i') !== view().sel) select(+r.getAttribute('data-i'));
+    if (p && +p.getAttribute('data-p') !== view().sel) pick(+p.getAttribute('data-p'));
+  });
+  document.addEventListener('click', function (e) {
+    if (!cfg) return;
+    var t = closest(e.target, 'data-tab');
+    if (t) { tab = +t.getAttribute('data-tab'); stack = []; scroll = 0; adjusting = null; return render(); }
+    if (closest(e.target, 'data-i') || closest(e.target, 'data-p')) ok();
+  });
+
+  /* ---- the clock, in the dock's own format ---- */
+  function tick() {
+    var d = new Date(), h = d.getHours(), m = d.getMinutes(), twelve = cfg && cfg.clock.format === '12';
+    $('clock').textContent = (twelve ? ((h % 12) || 12) : (h < 10 ? '0' : '') + h) + ':' + (m < 10 ? '0' : '') + m + (twelve ? (h < 12 ? ' AM' : ' PM') : '');
+    setTimeout(tick, (60 - d.getSeconds()) * 1000);
+  }
+
+  function getJSON(url, cb) {
+    var x = new XMLHttpRequest();
+    x.open('GET', url); x.timeout = 8000;
+    x.onload = function () { var r = null; try { r = JSON.parse(x.responseText); } catch (e) {} cb(x.status === 200 ? r : null); };
+    x.onerror = x.ontimeout = function () { cb(null); };
+    x.send();
+  }
+
+  /* On the TV this page is loaded from the loopback, so the address for a
+     phone comes from Glasshouse (/api/caps, which its own dashboard uses). */
+  if (!lanOrigin) getJSON('/api/caps', function (c) { if (c && /^https?:\/\/[^\/]+$/.test(c.origin || '')) { lanOrigin = c.origin; render(); } });
+  getJSON('appinfo.json', function (a) { if (a && a.version) { version = a.version; render(); } });
+  getJSON('gallery/gallery.json', function (g) { paintings = Array.isArray(g) ? g : []; render(); });
+  D.catalogue(function (err, c) {
+    if (!err && c) cat = c;
+    D.load(function (err2, c2) {
+      if (err2) { loadFailed = true; flash('Glasshouse is not answering', true); }
+      cfg = c2;
+      tick();
+      render();
+    });
+  });
+})();
+</script>
+</body>
+</html>
