@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""
+A stand-in for Glasshouse, to try the launcher in a computer's browser.
+
+    python3 dev/mock_server.py [--tv <tv-ip>] [--port 8765] [--kit PATH]
+
+Serves launcher/ at /home/launcher/ with Glasshouse's real home-kit.js added
+to the start page, as Glasshouse does: from --kit (a Glasshouse checkout's
+server/assets/home-kit.js), or else fetched from the TV. Read-only to the TV: the app list,
+icons, Glasshouse's wallpaper and the old dock's settings are fetched from it
+with GET; opening an app, recent apps and saving settings never reach it
+(opens are printed, settings are kept in dev/store.json).
+
+Without --tv, a small built-in app list is used. Query ?covered=1 on
+/api/dev/cover, or ?covered=0, flips what the heartbeat reports.
+"""
+import argparse, json, os, re, sys, urllib.request, urllib.error
+from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
+from urllib.parse import urlparse, parse_qs
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+LAUNCHER = os.path.join(ROOT, 'launcher')
+STORE = os.path.join(ROOT, 'dev', 'store.json')
+TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.json': 'application/json',
+         '.jpg': 'image/jpeg', '.png': 'image/png', '.md': 'text/plain; charset=utf-8', '.svg': 'image/svg+xml'}
+
+FAKE_CATALOGUE = {
+    'ok': True,
+    'apps': [{'id': 'youtube.leanback.v4', 'title': 'YouTube', 'icon': None},
+             {'id': 'tv.stremioorigin.app', 'title': 'Stremio', 'icon': None},
+             {'id': 'com.crunchyroll.webos', 'title': 'Crunchyroll', 'icon': None}],
+    'devices': [{'id': 'hdmi1', 'name': 'HDMI 1', 'port': 1}],
+    'layout': {}, 'order': {}
+}
+state = {'covered': False, 'opens': []}
+
+
+def tv_get(path):
+    if not ARGS.tv:
+        return None, None
+    try:
+        with urllib.request.urlopen('http://%s:8080%s' % (ARGS.tv, path), timeout=6) as r:
+            return r.read(), r.headers.get('Content-Type', 'application/octet-stream')
+    except (urllib.error.URLError, OSError):
+        return None, None
+
+
+def read_store():
+    try:
+        with open(STORE) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+class H(BaseHTTPRequestHandler):
+    def log_message(self, fmt, *a):
+        if '/api/home/beat' not in self.path:
+            sys.stderr.write('%s\n' % (fmt % a))
+
+    def send(self, code, body, ctype='application/json'):
+        if isinstance(body, (dict, list)):
+            body = json.dumps(body).encode()
+        elif isinstance(body, str):
+            body = body.encode()
+        self.send_response(code)
+        self.send_header('Content-Type', ctype)
+        self.send_header('Content-Length', str(len(body)))
+        self.send_header('Cache-Control', 'no-cache')
+        self.end_headers()
+        self.wfile.write(body)
+
+    def body(self):
+        n = int(self.headers.get('Content-Length') or 0)
+        try:
+            return json.loads(self.rfile.read(n) or b'{}')
+        except ValueError:
+            return {}
+
+    def do_GET(self):
+        u = urlparse(self.path)
+        p, q = u.path, parse_qs(u.query)
+        if p in ('/', '/home/launcher'):
+            self.send_response(302); self.send_header('Location', '/home/launcher/'); self.end_headers(); return
+        if p.startswith('/home/launcher/'):
+            rel = p[len('/home/launcher/'):] or 'index.html'
+            f = os.path.normpath(os.path.join(LAUNCHER, rel))
+            if rel == 'seed.json':   # build.sh packs it in beside index.html
+                f = os.path.join(ROOT, 'seed.json')
+            if not (f.startswith(LAUNCHER + os.sep) or f == os.path.join(ROOT, 'seed.json')) or not os.path.isfile(f):
+                return self.send(404, {'ok': False, 'error': 'not found'})
+            data = open(f, 'rb').read()
+            if rel == 'index.html':   # as Glasshouse does: the kit first in <head>
+                data = re.sub(rb'<head(\s[^>]*)?>', lambda m: m.group(0) + b'<script src="/assets/home-kit.js"></script>', data, count=1)
+            return self.send(200, data, TYPES.get(os.path.splitext(f)[1], 'application/octet-stream'))
+        if p == '/assets/home-kit.js':
+            if os.path.isfile(ARGS.kit):
+                return self.send(200, open(ARGS.kit, 'rb').read(), TYPES['.js'])
+            data, _ = tv_get('/assets/home-kit.js')
+            if data:
+                return self.send(200, data, TYPES['.js'])
+            return self.send(404, 'console.error("home-kit.js: give --kit or --tv")', TYPES['.js'])
+        if p == '/api/home/catalogue':
+            data, _ = tv_get('/api/home/catalogue')
+            return self.send(200, data or FAKE_CATALOGUE)
+        if p == '/api/home/store':
+            return self.send(200, {'ok': True, 'values': read_store()})
+        if p in ('/api/home/icon', '/api/home/wallpaper', '/api/dock/config'):
+            data, ctype = tv_get(self.path)
+            return self.send(200, data, ctype) if data else self.send(404, {'ok': False, 'error': 'not found'})
+        if p == '/api/home/recents':
+            return self.send(200, {'ok': True, 'apps': [{'id': 'youtube.leanback.v4', 'title': 'YouTube'}]})
+        if p == '/api/home/recents/image':
+            return self.send(404, {'ok': False})
+        if p == '/api/dev/cover':
+            state['covered'] = q.get('covered', ['0'])[0] == '1'
+            return self.send(200, {'ok': True, 'covered': state['covered']})
+        if p == '/api/dev/opens':
+            return self.send(200, {'ok': True, 'opens': state['opens']})
+        self.send(404, {'ok': False, 'error': 'not found'})
+
+    def do_POST(self):
+        p = urlparse(self.path).path
+        b = self.body()
+        if p == '/api/home/beat':
+            return self.send(200, {'ok': True, 'launcher': 'dev', 'build': 'dev', 'covered': state['covered'], 'layoutVersion': 1})
+        if p == '/api/home/store':
+            s = read_store()
+            if b.get('value') is None:
+                s.pop(b.get('key'), None)
+            else:
+                s[b.get('key')] = b.get('value')
+            with open(STORE, 'w') as f:
+                json.dump(s, f, indent=1)
+            return self.send(200, {'ok': True})
+        if p in ('/api/home/open', '/api/home/recents'):
+            state['opens'].append(b)
+            print('OPEN (not sent to the TV):', json.dumps(b), flush=True)
+            return self.send(200, {'ok': True})
+        self.send(404, {'ok': False, 'error': 'not found'})
+
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--tv', default='')
+    ap.add_argument('--port', type=int, default=8765)
+    ap.add_argument('--kit', default=os.path.expanduser('~/code/glasshouse/server/assets/home-kit.js'))
+    ARGS = ap.parse_args()
+    print('http://localhost:%d/home/launcher/  (TV: %s)' % (ARGS.port, ARGS.tv or 'none, built-in app list'), flush=True)
+    ThreadingHTTPServer(('127.0.0.1', ARGS.port), H).serve_forever()

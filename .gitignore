@@ -1,0 +1,5 @@
+dist/
+seed.json
+dev/store.json
+.claude/
+.DS_Store

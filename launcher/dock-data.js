@@ -1,0 +1,209 @@
+/*
+ * dock-data.js - the dock's settings and the TV's app list, shared by
+ * index.html (the dock) and settings.html (on the TV in a frame, or on a phone).
+ *
+ * Settings are one JSON value, kept by Glasshouse under the key "dock"
+ * (Glasshouse.storage, which survives a power-on; localStorage may not).
+ * Where window.Glasshouse is there (the dock page, or settings in its frame),
+ * its calls are used. A phone opening settings.html on its own has no kit, so
+ * it uses the two routes the kit itself calls: /api/home/store and
+ * /api/home/catalogue. Those are Glasshouse's, not part of its promised API.
+ *
+ * ES5 only.
+ */
+(function () {
+  'use strict';
+  var KEY = 'dock';
+
+  var DEFAULTS = {
+    apps: [],                 // "app:<id>" or "dev:<id>", up to 8; empty = the first six apps
+    row2: ['dock:settings', 'dock:allapps', 'dock:lghome'],
+    style: 'tiles',           // tiles | glass | liquid | clear
+    tileColors: {},           // entry -> "#rrggbb" (tiles style)
+    icons: {},                // entry -> "/path" on the TV or an https:// address
+    size: 'medium',           // small | medium | large
+    bar: true,                // frosted bar behind the dock
+    labels: false,            // true | 'focus' | false
+    accent: '#ffffff',
+    position: 'bottom',       // bottom | middle
+    wallpaper: { type: 'gallery', value: 'rotate', every: 30, caption: true },  // gallery | glasshouse | color | gradient
+    dim: 0.15,
+    clock: { show: true, position: 'top-right', format: '24', seconds: false, date: true, size: 'medium' },
+    weather: { show: false, place: '', lat: null, lon: null, units: 'c' },
+    greeting: false,
+    hint: true
+  };
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function merge(base, extra) {
+    var out = clone(base);
+    Object.keys(extra || {}).forEach(function (k) {
+      var v = extra[k];
+      if (v && typeof v === 'object' && !Array.isArray(v) && out[k] && typeof out[k] === 'object' && !Array.isArray(out[k])) out[k] = merge(out[k], v);
+      else out[k] = v;
+    });
+    return out;
+  }
+
+  var HEX = /^#[0-9a-fA-F]{6}$/;
+  var ENTRY = /^(app|dev|dock):[A-Za-z0-9._:\-]{1,120}$/;
+  function oneOf(v, list, d) { return list.indexOf(v) >= 0 ? v : d; }
+  function num(v, lo, hi, d) { v = Number(v); return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; }
+  function entries(a, max) {
+    if (!Array.isArray(a)) return [];
+    var seen = {}, out = [];
+    a.forEach(function (x) { if (typeof x === 'string' && ENTRY.test(x) && !seen[x] && out.length < max) { seen[x] = 1; out.push(x); } });
+    return out;
+  }
+
+  /* Everything read or saved is checked against what the dock can draw. */
+  function clean(c) {
+    var o = merge(DEFAULTS, c || {});
+    o.apps = entries(o.apps, 8);
+    o.row2 = entries(o.row2, 6);
+    o.style = oneOf(o.style, ['tiles', 'glass', 'liquid', 'clear'], 'tiles');
+    var tc = {};
+    Object.keys(o.tileColors || {}).forEach(function (k) { if (ENTRY.test(k) && HEX.test(o.tileColors[k])) tc[k] = o.tileColors[k]; });
+    o.tileColors = tc;
+    var ic = {};
+    Object.keys(o.icons || {}).forEach(function (k) { var v = o.icons[k]; if (ENTRY.test(k) && typeof v === 'string' && /^(\/|https:\/\/)[^"'<>\s\\]{1,300}$/.test(v)) ic[k] = v; });
+    o.icons = ic;
+    o.size = oneOf(o.size, ['small', 'medium', 'large'], 'medium');
+    o.bar = !!o.bar; o.labels = o.labels === 'focus' ? 'focus' : !!o.labels; o.greeting = !!o.greeting; o.hint = !!o.hint;
+    o.accent = HEX.test(o.accent) ? o.accent : '#ffffff';
+    o.position = oneOf(o.position, ['bottom', 'middle'], 'bottom');
+    var w = o.wallpaper || {};
+    var type = w.type === 'upload' ? 'glasshouse' : w.type;   // the old dock's uploads live on in Glasshouse's own backgrounds
+    o.wallpaper = {
+      type: oneOf(type, ['gallery', 'glasshouse', 'color', 'gradient'], 'gallery'),
+      value: type === w.type ? String(w.value || '').slice(0, 200) : '',
+      every: [10, 30, 60].indexOf(Number(w.every)) >= 0 ? Number(w.every) : 30,
+      caption: w.caption !== false
+    };
+    o.dim = num(o.dim, 0, 0.7, 0.15);
+    var k = o.clock || {};
+    o.clock = {
+      show: !!k.show,
+      position: oneOf(k.position, ['top-left', 'top-right', 'top-center', 'center', 'bottom-right'], 'top-right'),
+      format: oneOf(String(k.format), ['12', '24'], '24'),
+      seconds: !!k.seconds, date: !!k.date,
+      size: oneOf(k.size, ['small', 'medium', 'large', 'huge'], 'medium')
+    };
+    var w2 = o.weather || {};
+    o.weather = {
+      show: !!w2.show, place: String(w2.place || '').slice(0, 80),
+      lat: w2.lat === null || w2.lat === '' || w2.lat === undefined ? null : num(w2.lat, -90, 90, null),
+      lon: w2.lon === null || w2.lon === '' || w2.lon === undefined ? null : num(w2.lon, -180, 180, null),
+      units: oneOf(w2.units, ['c', 'f'], 'c')
+    };
+    return o;
+  }
+
+  function kit() {
+    try {
+      if (window.Glasshouse) return window.Glasshouse;
+      if (window.parent !== window && window.parent.Glasshouse) return window.parent.Glasshouse;
+    } catch (e) {}
+    return null;
+  }
+
+  function request(method, url, body, cb) {
+    var x = new XMLHttpRequest();
+    x.open(method, url, true);
+    x.timeout = 10000;
+    if (body) x.setRequestHeader('Content-Type', 'application/json');
+    x.onload = function () {
+      var r = null;
+      try { r = JSON.parse(x.responseText); } catch (e) {}
+      if (x.status >= 200 && x.status < 300 && r && r.ok !== false) return cb(null, r);
+      cb(new Error((r && r.error) || 'HTTP ' + x.status), r);
+    };
+    x.onerror = x.ontimeout = function () { cb(new Error('Glasshouse is not answering')); };
+    x.send(body ? JSON.stringify(body) : null);
+  }
+
+  /* The raw catalogue in the shape the kit's catalogue() gives: the same steps as home-kit.js. */
+  function normalise(c) {
+    var layout = c.layout || {}, hidden = layout.hidden || {}, hiddenRows = layout.hiddenRows || [];
+    var hiddenApps = hidden.app || [], hiddenInputs = hidden.dev || [], folder = layout.folder || [];
+    var appsOff = hiddenRows.indexOf('app') !== -1, inputsOff = hiddenRows.indexOf('dev') !== -1, order = c.order || {};
+    function inOrder(list, ids) {
+      if (!ids || !ids.length) return list.slice();
+      var byId = {}, out = [], i;
+      for (i = 0; i < list.length; i++) byId[list[i].id] = list[i];
+      for (i = 0; i < ids.length; i++) if (byId[ids[i]]) { out.push(byId[ids[i]]); delete byId[ids[i]]; }
+      for (i = 0; i < list.length; i++) if (byId[list[i].id]) out.push(list[i]);
+      return out;
+    }
+    var apps = inOrder(c.apps || [], order.app).map(function (a) {
+      return { id: a.id, title: a.title, icon: a.icon || null, hidden: appsOff || hiddenApps.indexOf(a.id) !== -1, folder: folder.indexOf(a.id) !== -1 };
+    });
+    var inputs = inOrder(c.devices || [], order.dev).map(function (d) {
+      var unused = d.unused === true;
+      return { id: d.id, title: d.name, port: d.port || 0, tuner: d.tuner === true, unused: unused,
+        hidden: inputsOff || hiddenInputs.indexOf(d.id) !== -1 || (unused && layout.hideUnused === true) };
+    });
+    return { apps: apps, inputs: inputs };
+  }
+
+  /* cb(err, values): always asked of Glasshouse, so a change made on a phone shows. */
+  function readStore(cb) {
+    request('GET', '/api/home/store', null, function (err, r) {
+      if (!err) return cb(null, (r && r.values) || {});
+      var g = kit();
+      if (!g) return cb(err);
+      g.storage.all(cb);   // the route moved: the kit's own copy, read when the page loaded
+    });
+  }
+
+  var DockData = {
+    DEFAULTS: DEFAULTS,
+    clean: clean,
+    merge: merge,
+    kit: kit,
+
+    /* cb(err, config, found): found false when nothing was saved yet. */
+    load: function (cb) {
+      readStore(function (err, values) {
+        if (err) return cb(err, clean({}), false);
+        var v = values[KEY];
+        cb(null, clean(v), !!v);
+      });
+    },
+
+    save: function (config, cb) {
+      var c = clean(config), g = kit();
+      cb = cb || function () {};
+      if (g) return g.storage.set(KEY, c, function (err) { cb(err || null, c); });
+      request('POST', '/api/home/store', { key: KEY, value: c }, function (err) { cb(err || null, c); });
+    },
+
+    /*
+     * The first time: the old Glasshouse Dock's settings, from its server if it
+     * is still hooked into Glasshouse, else from seed.json beside this file
+     * (a copy of the old dock's config.json, packed in by build.sh when present).
+     */
+    importOldDock: function (cb) {
+      request('GET', '/api/dock/config', null, function (err, r) {
+        if (!err && r && r.config) return cb(clean(r.config));
+        var x = new XMLHttpRequest();
+        x.open('GET', 'seed.json', true);
+        x.onload = function () {
+          var s = null;
+          try { s = x.status === 200 ? JSON.parse(x.responseText) : null; } catch (e) {}
+          cb(s && typeof s === 'object' ? clean(s.config || s) : null);
+        };
+        x.onerror = function () { cb(null); };
+        x.send();
+      });
+    },
+
+    catalogue: function (cb) {
+      var g = kit();
+      if (g) return g.catalogue(cb);
+      request('GET', '/api/home/catalogue', null, function (err, c) { cb(err, err ? null : normalise(c)); });
+    }
+  };
+
+  window.DockData = DockData;
+})();
