@@ -1,55 +1,87 @@
 # Glasshouse Dock Launcher
 
-An Apple TV-style Home screen for rooted LG webOS TVs, as a [Glasshouse](https://github.com/rorygallagher2024/glasshouse) **custom launcher**. It shows one row of big app tiles over a painting or a picture, with a clock and the weather, and is driven by the remote.
+**A calm, Apple TV-style Home screen for rooted LG TVs.** One row of big tiles over a masterpiece, with the clock and the weather, driven by the remote. It runs as a [Glasshouse](https://github.com/rorygallagher2024/glasshouse) custom launcher, so it changes nothing on the TV and is one click to undo.
 
-It is a rebuild of [Glasshouse Dock](https://github.com/SikeXML/glasshouse-dock) by SikeXML, with the same look and settings. The difference is how it runs: the original dock edits Glasshouse's own files, while this one is a plain web page that Glasshouse loads in LG Home's place through its launcher support. Nothing in Glasshouse is changed.
+[![Latest release](https://img.shields.io/github/v/release/jubilant-slips/glasshouse-dock-launcher?label=release&color=white)](../../releases/latest)
+[![MIT licence](https://img.shields.io/badge/licence-MIT-white)](LICENSE)
+[![Needs Glasshouse 0.148+](https://img.shields.io/badge/Glasshouse-0.148%2B-white)](https://github.com/rorygallagher2024/glasshouse)
 
-## Why a launcher
+![Glasshouse Dock on an LG TV: four app tiles along the bottom over Hokusai's Great Wave, with the time, date and weather in the top right](docs/images/hero.jpg)
 
-- **Survives Glasshouse updates.** The original dock patches Glasshouse's Home page, request handler, `home.js` and boot script, and re-applies those patches at every restart. A Glasshouse update replaces those files, so the dock stops loading until the next restart, and a change in their shape can stop it for good. A launcher uses Glasshouse's launcher API, which is meant to stay the same across releases.
-- **Lighter on the TV.**
-  - The 27 paintings come at 1920 × 1080 instead of 3840 × 2160, a quarter of the pixels to decode.
-  - The dock draws at once from its last start, then fetches settings and apps in parallel and fades the picture in once it is decoded.
-  - While an app is in front it stops completely: no timers, no requests.
-- **Safe to try.** If the page stops responding, Glasshouse puts LG's Home back by itself. Choosing Glasshouse Home or LG Home in the dashboard undoes it in one click.
+**[Download the latest release](../../releases/latest)** · [Install it in two minutes](#install) · [See every look](#four-looks)
 
-## Features
+## Why you'll like it
 
-- **Dock:** up to 8 apps or HDMI inputs, in any order.
-- **Styles:** colour tiles (each tile takes its app's colour, or one you pick), glass, liquid glass, or icons only. Small, medium or large; at the bottom or in the middle; frosted bar on or off; names always, on focus or never.
-- **Background:** 27 public-domain paintings (one, or a new one every 10, 30 or 60 minutes, with an optional caption), Glasshouse's own backgrounds including your uploaded pictures, a colour or a gradient, darkened as much as you like.
-- **Clock:** 12 or 24 hour, with date, seconds and a greeting.
-- **Weather:** from [Open-Meteo](https://open-meteo.com), free, with no account or key.
-- **Getting around:** Down for Settings, All apps and LG Home; Back for recent apps. The Magic Remote's pointer works too.
-- **Settings:** on the TV (Down, then Settings) or on a phone at `http://<tv-ip>:8080/home/launcher/settings.html`, which the TV also offers as a QR code. Changes show on the TV within a few seconds.
-- **Looks like Glasshouse:** both settings pages follow Glasshouse's own design. On the TV they are laid out like its TV dashboard: sections along the top, rows of a setting and its value, and an explainer on the right. On a phone they look like its web dashboard, including its light theme. They use the fonts Glasshouse serves from the TV.
+- **Calm by default.** 27 public-domain paintings, from Van Gogh to Hokusai, one at a time or a new one every half hour. No ads, no rows of recommendations, nothing autoplaying.
+- **Quick.** The dock draws straight away from its last start and fades the picture in once it is ready. The paintings are 1080p, so the TV has a quarter of the pixels of 4K to decode. While an app is open, the dock stops completely.
+- **Yours.** Up to eight apps or HDMI inputs in any order, four styles, three sizes, your own icons and tile colours, a clock, the date, a greeting and the weather.
+- **Safe to try.** Nothing in webOS or Glasshouse is changed. If the dock ever stops answering, Glasshouse puts LG's Home back by itself, and choosing LG Home in Glasshouse's dashboard undoes it in one click.
+- **At home in Glasshouse.** Its settings follow Glasshouse's own design, on the TV with the remote or on your phone.
 
-## Requirements
+## Four looks
 
-- An LG webOS TV rooted with the [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel)
-- [Glasshouse](https://github.com/rorygallagher2024/glasshouse) with custom launcher support (`window.Glasshouse` version 2: Glasshouse 0.148.0 or later)
-- Tested on an LG OLED B4 (webOS 10.3.2) with Glasshouse 0.165.1
+Colour tiles take each app's colour, or one you pick. Glass and liquid glass let the painting through. Icons only keeps it minimal.
+
+![The same dock in four styles: colour tiles, glass, liquid glass and icons only](docs/images/styles.jpg)
+
+## Pick your backdrop
+
+A painting, Glasshouse's own background for the time of day (including pictures you upload to Glasshouse), a plain colour or a gradient, dimmed as much as you like.
+
+![Four backgrounds: a painting, a painting with the dock in the middle, a plain colour and a gradient](docs/images/backgrounds.jpg)
+
+## Settings on the TV, or on your phone
+
+On the TV, press Down on the dock, then Settings. Every setting is a row you change with the remote, and the panel on the right says what it does. Under **More**, a QR code opens the same settings on your phone, laid out like Glasshouse's web dashboard. Changes show on the TV within a few seconds.
+
+![Dock settings on the TV, in the layout of Glasshouse's TV dashboard](docs/images/settings-tv.jpg)
+
+![Dock settings on a phone, in the look of Glasshouse's web dashboard](docs/images/settings-phone.jpg)
 
 ## Install
 
-1. Download `glasshouse-dock-launcher.zip` from [Releases](../../releases), or build it yourself with `./build.sh`.
-2. In the Glasshouse dashboard (`http://<tv-ip>:8080/`), go to **Apps** and switch on **Install app from a URL or file**. Uploading a launcher needs this switch, unless you have set a token.
-3. Go to **Home**, then **Choose your launcher**, then **Custom**, then **Upload a launcher**, and choose the zip.
+You need an LG webOS TV rooted with the [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel), and [Glasshouse](https://github.com/rorygallagher2024/glasshouse) 0.148.0 or later. New to both? Glasshouse's [install guide](https://rorygallagher2024.github.io/glasshouse/install/) covers them.
+
+1. Download `glasshouse-dock-launcher.zip` from the [latest release](../../releases/latest).
+2. Open the Glasshouse dashboard in a browser (`http://<tv-ip>:8080/`). On the **Apps** tab, switch on **Install app from a URL or file**.
+3. On the **Home** tab, choose **Choose your launcher**, then **Custom**, then **Upload a launcher**, and pick the zip.
 4. Press Home on the remote.
 5. Switch **Install app from a URL or file** off again if you don't otherwise need it.
 
-**Without the dashboard switch:** Glasshouse also accepts an upload made from the TV itself. Over SSH from a computer:
+To update, upload a newer zip the same way. Your settings stay.
+
+**To undo:** choose **Glasshouse Home** or **LG Home** under **Choose your launcher**. The dock stays uploaded for later, and **Remove** deletes it.
+
+<details>
+<summary>Installing over SSH instead</summary>
+
+Glasshouse also accepts an upload made from the TV itself, without the dashboard switch:
 
 ```sh
 ssh root@<tv-ip> 'curl -s -X POST -H "Content-Type: application/octet-stream" --data-binary @- "http://127.0.0.1:8080/api/home/launcher/upload?name=glasshouse-dock-launcher.zip"' < glasshouse-dock-launcher.zip
 ssh root@<tv-ip> 'curl -s -X POST -H "Content-Type: application/json" -d "{\"choose\":\"own\"}" http://127.0.0.1:8080/api/home/launcher'
 ```
 
-**To undo:** choose **Glasshouse Home** or **LG Home** under **Choose your launcher**. The launcher stays uploaded for later, and **Remove** deletes it.
+</details>
 
-### Coming from Glasshouse Dock
+## Questions
 
-Your dock settings carry over. The first time the launcher runs, it reads them from the old dock's settings route while that dock is still hooked into Glasshouse. If a Glasshouse update has already unhooked it, pack a copy into the zip instead:
+**Is it safe?** It is a web page that Glasshouse shows in LG Home's place. It doesn't touch webOS, LG's apps or Glasshouse's own files. If it stops answering, Glasshouse puts LG's Home back by itself.
+
+**Will it slow my TV down?** It is built to be light: 1080p pictures, settings and apps fetched at the same time, and no timers or requests while an app is open. If your TV is short of memory, Glasshouse's Apps tab can also stop apps LG keeps loaded in the background.
+
+**Does it need the internet?** Only for the weather, which comes from [Open-Meteo](https://open-meteo.com) for free, with no account. Only the city's position is sent. The paintings are in the zip.
+
+**Which TVs does it work on?** Any TV where Glasshouse's custom launchers work. It is tested on an LG OLED B4 (webOS 10.3.2) with Glasshouse 0.165.1. If you try it on another model, please say how it went in [an issue](../../issues).
+
+**How do I get around?** Left and Right move along the dock, and OK opens an app. Down shows Settings, All apps and LG Home. Back shows your recent apps. The Magic Remote's pointer works too.
+
+<details>
+<summary>Coming from the original Glasshouse Dock</summary>
+
+This is a rebuild of [Glasshouse Dock](https://github.com/SikeXML/glasshouse-dock) by SikeXML, with the same look and settings. The original edits Glasshouse's own files and re-applies its changes at every restart, so a Glasshouse update can stop it loading. This one uses Glasshouse's launcher support, which is meant to stay the same across releases.
+
+Your dock settings carry over. The first time it runs, it reads them from the old dock while that dock is still hooked into Glasshouse. If a Glasshouse update has already unhooked it, pack a copy into the zip instead:
 
 ```sh
 ssh root@<tv-ip> 'cat /var/lib/tvweb/dock/config.json' > seed.json
@@ -58,7 +90,7 @@ ssh root@<tv-ip> 'cat /var/lib/tvweb/dock/config.json' > seed.json
 
 `build.sh` adds `seed.json` to the zip when it is there. It holds your weather location, so it is git-ignored.
 
-Once the launcher works, remove the old dock so it stops patching Glasshouse at every restart. Its settings stay in `/var/lib/tvweb/dock` unless you add `--purge`:
+Once the new dock works, remove the old one so it stops patching Glasshouse at every restart. Its settings stay in `/var/lib/tvweb/dock` unless you add `--purge`:
 
 ```sh
 ssh root@<tv-ip> 'sh /var/lib/tvweb/dock/uninstall.sh'
@@ -73,6 +105,18 @@ Where the old dock's features went:
 | Bring the dock back on a black screen | Glasshouse's own fallback, built into the launcher support |
 | Clean up webOS | Glasshouse: Apps tab, **Apps kept ready in the background** and **Turn off background services** |
 
+</details>
+
+## Everything it does
+
+- **Dock:** up to 8 apps or HDMI inputs, in any order, with your own icons and tile colours.
+- **Styles:** colour tiles, glass, liquid glass or icons only. Small, medium or large; at the bottom or in the middle; frosted bar on or off; names always, when selected or never; a highlight colour of your choice.
+- **Background:** 27 public-domain paintings (one, or a new one every 10, 30 or 60 minutes, with an optional caption), Glasshouse's own backgrounds including your uploaded pictures, a colour or a gradient, darkened as much as you like.
+- **Clock:** 12 or 24 hour, in five places and four sizes, with the date, seconds and a greeting.
+- **Weather:** today's high and low for a city you choose, in °C or °F.
+- **Getting around:** Down for Settings, All apps and LG Home; Back for recent apps; the Magic Remote's pointer.
+- **Settings:** on the TV with the remote, or on a phone at `http://<tv-ip>:8080/home/launcher/settings.html`, both in Glasshouse's own design, including its light theme on the phone.
+
 ## Development
 
 ```
@@ -83,6 +127,7 @@ launcher/dock-data.js      settings defaults and checks, storage, the app list
 launcher/gallery/          the paintings at 1080p, thumbnails, CREDITS.md
 build.sh                   builds dist/glasshouse-dock-launcher.zip
 dev/mock_server.py         a stand-in for Glasshouse, for a browser
+dev/demo/store.json        the settings behind the screenshots in docs/images/
 ```
 
 The pages are ES5 with a feature check for flex `gap`, like the original dock.
@@ -94,6 +139,8 @@ python3 dev/mock_server.py --tv <tv-ip>
 ```
 
 Open `http://localhost:8765/home/launcher/` at 1920 × 1080, or `/home/launcher/settings.html` at a phone's width. The stand-in reads the TV's app list, icons and `home-kit.js` with GET requests and never writes to the TV. App opens are printed in the terminal, and settings are kept in `dev/store.json`. Without `--tv` it uses a small built-in app list, and then needs `--kit` pointing at a Glasshouse checkout's `server/assets/home-kit.js`. To act as if an app were in front, open `http://localhost:8765/api/dev/cover?covered=1`, and `=0` to undo.
+
+For screenshots, `--store dev/demo/store.json` uses the demo's settings instead of yours, and `--only` keeps just the listed apps and inputs, so nothing else installed on the TV shows.
 
 ### Glasshouse routes used beyond the launcher API
 
@@ -112,6 +159,6 @@ These are routes the original dock already used. Glasshouse may change them betw
 - Built for [Glasshouse](https://github.com/rorygallagher2024/glasshouse) by rorygallagher2024. The settings pages follow the look of Glasshouse's TV and web dashboards (MIT). Not part of or endorsed by Glasshouse or Glasshouse Dock.
 - Weather by [Open-Meteo](https://open-meteo.com) (CC BY 4.0).
 - The paintings are public-domain works; each one, with its source, is listed in [launcher/gallery/CREDITS.md](launcher/gallery/CREDITS.md).
-- LG and webOS are trademarks of LG Electronics; app names and icons belong to their owners.
+- LG and webOS are trademarks of LG Electronics; app names and icons in the screenshots belong to their owners.
 
 MIT licence, see [LICENSE](LICENSE).

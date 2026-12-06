@@ -1,0 +1,47 @@
+{
+ "dock": {
+  "apps": [
+   "app:tv.stremioorigin.app",
+   "app:io.github.sarahahzub.chromium",
+   "dev:hdmi1",
+   "app:com.crunchyroll.webos"
+  ],
+  "row2": [
+   "dock:settings",
+   "dock:allapps",
+   "dock:lghome"
+  ],
+  "style": "tiles",
+  "tileColors": {},
+  "icons": {},
+  "size": "medium",
+  "bar": true,
+  "labels": false,
+  "accent": "#ffffff",
+  "position": "bottom",
+  "wallpaper": {
+   "type": "gallery",
+   "value": "katsushika-hokusai-the-great-wave-off-kanagawa.jpg",
+   "every": 30,
+   "caption": true
+  },
+  "dim": 0.15,
+  "clock": {
+   "show": true,
+   "position": "top-right",
+   "format": "24",
+   "seconds": false,
+   "date": true,
+   "size": "medium"
+  },
+  "weather": {
+   "show": true,
+   "place": "Lisbon",
+   "lat": 38.7167,
+   "lon": -9.1333,
+   "units": "c"
+  },
+  "greeting": false,
+  "hint": true
+ }
+}

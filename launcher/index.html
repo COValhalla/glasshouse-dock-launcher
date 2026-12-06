@@ -268,13 +268,17 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
 
   /* ---- background: two layers, the new picture fades in over the old once it is decoded ---- */
   var wallSrc = '', wallTop = 'wallA';
+  /* Each call to wallpaper() is a new request; a picture or the painting list
+     that arrives for an older one is dropped, so a slow load from the cached
+     settings the dock first drew with cannot cover the background chosen since. */
+  var wallGen = 0;
   var GRADIENTS = {
     aurora: 'linear-gradient(135deg,#1b1446,#0f4c5c 55%,#14321f)',
     sunset: 'linear-gradient(160deg,#2b1055,#d4418e 60%,#f8b26a)',
     dusk: 'linear-gradient(160deg,#0d1b2a,#1b263b 50%,#415a77)'
   };
   function wallpaper() {
-    var w = cfg.wallpaper;
+    var w = cfg.wallpaper, gen = ++wallGen;
     shade();
     if (w.type === 'color' || w.type === 'gradient') {
       var css = w.type === 'color' ? (/^#[0-9a-f]{6}$/i.test(w.value) ? w.value : '#080b12') : GRADIENTS[w.value] || GRADIENTS.dusk;
@@ -283,13 +287,14 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
     }
     if (w.type === 'gallery') {
       return withGallery(function (list) {
+        if (gen !== wallGen) return;
         var p = painting(list);
-        if (!p) { caption(null); return showPicture('/api/home/wallpaper?slot=' + slot(), null); }
-        showPicture('gallery/' + encodeURIComponent(p.id), p);
+        if (!p) { caption(null); return showPicture('/api/home/wallpaper?slot=' + slot(), null, gen); }
+        showPicture('gallery/' + encodeURIComponent(p.id), p, gen);
       });
     }
     caption(null);
-    showPicture('/api/home/wallpaper?slot=' + slot(), null);   /* Glasshouse's own background, which takes your uploads */
+    showPicture('/api/home/wallpaper?slot=' + slot(), null, gen);   /* Glasshouse's own background, which takes your uploads */
   }
   function showLayer(key, paint) {
     if (key === wallSrc) return;
@@ -301,11 +306,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
     setTimeout(function () { if (wallSrc === key) old.className = 'wall'; }, 520);
     wallTop = next;
   }
-  function showPicture(src, p) {
+  function showPicture(src, p, gen) {
     if (src === wallSrc) { caption(p); return; }
     var img = new Image(), shown = false;
     function put() {
-      if (shown) return; shown = true;
+      if (shown || gen !== wallGen) return; shown = true;
       showLayer(src, function (el) { el.style.background = ''; el.style.backgroundImage = 'url("' + src + '")'; });
       caption(p);
     }
@@ -313,7 +318,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
       /* decode off the main thread where the browser can, so the fade does not stutter */
       if (img.decode) img.decode().then(put, put); else put();
     };
-    img.onerror = function () { if (cfg.wallpaper.type === 'glasshouse' || src.indexOf('/api/') === 0) showLayer('css:dusk', function (el) { el.style.backgroundImage = 'none'; el.style.background = GRADIENTS.dusk; }); };
+    img.onerror = function () { if (gen === wallGen && (cfg.wallpaper.type === 'glasshouse' || src.indexOf('/api/') === 0)) showLayer('css:dusk', function (el) { el.style.backgroundImage = 'none'; el.style.background = GRADIENTS.dusk; }); };
     img.src = src;
   }
   var gallery = null;

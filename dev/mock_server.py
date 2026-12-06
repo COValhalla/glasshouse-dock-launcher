@@ -3,6 +3,7 @@
 A stand-in for Glasshouse, to try the launcher in a computer's browser.
 
     python3 dev/mock_server.py [--tv <tv-ip>] [--port 8765] [--kit PATH]
+                               [--store PATH] [--only ID,ID,...]
 
 Serves launcher/ at /home/launcher/ with Glasshouse's real home-kit.js added
 to the start page, as Glasshouse does: from --kit (a Glasshouse checkout's
@@ -13,6 +14,10 @@ with GET; opening an app, recent apps and saving settings never reach it
 
 Without --tv, a small built-in app list is used. Query ?covered=1 on
 /api/dev/cover, or ?covered=0, flips what the heartbeat reports.
+
+For screenshots: --store keeps settings in another file (dev/demo/store.json
+holds the README's), and --only leaves just the listed apps and inputs in the
+TV's list, so nothing else installed on it shows.
 """
 import argparse, json, os, re, sys, urllib.request, urllib.error
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -116,7 +121,12 @@ class H(BaseHTTPRequestHandler):
             return self.send(200, {'ok': True, 'origin': origin})
         if p == '/api/home/catalogue':
             data, _ = tv_get('/api/home/catalogue')
-            return self.send(200, data or FAKE_CATALOGUE)
+            c = json.loads(data) if data else FAKE_CATALOGUE
+            if ARGS.only:
+                keep = ARGS.only.split(',')
+                c['apps'] = [a for a in c.get('apps', []) if a.get('id') in keep]
+                c['devices'] = [d for d in c.get('devices', []) if d.get('id') in keep]
+            return self.send(200, c)
         if p == '/api/home/store':
             return self.send(200, {'ok': True, 'values': read_store()})
         if p in ('/api/home/icon', '/api/home/wallpaper', '/api/dock/config'):
@@ -159,6 +169,9 @@ if __name__ == '__main__':
     ap.add_argument('--tv', default='')
     ap.add_argument('--port', type=int, default=8765)
     ap.add_argument('--kit', default=os.path.expanduser('~/code/glasshouse/server/assets/home-kit.js'))
+    ap.add_argument('--store', default=STORE)
+    ap.add_argument('--only', default='')
     ARGS = ap.parse_args()
+    STORE = os.path.abspath(ARGS.store)
     print('http://localhost:%d/home/launcher/  (TV: %s)' % (ARGS.port, ARGS.tv or 'none, built-in app list'), flush=True)
     ThreadingHTTPServer(('127.0.0.1', ARGS.port), H).serve_forever()

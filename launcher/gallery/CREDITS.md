@@ -21,13 +21,13 @@ All are public-domain works, as photographed by the museum or archive named. The
 | The Tower of Babel | Pieter Bruegel the Elder | [link](https://commons.wikimedia.org/wiki/File:Pieter_Bruegel_the_Elder_-_The_Tower_of_Babel_%28Vienna%29_-_Google_Art_Project_-_edited.jpg) |
 | The Harvesters | Pieter Bruegel the Elder | [link](https://commons.wikimedia.org/wiki/File:Pieter_Bruegel_the_Elder-_The_Harvesters_-_Google_Art_Project.jpg) |
 | The Peasant Wedding | Pieter Bruegel the Elder | [link](https://commons.wikimedia.org/wiki/File:Pieter_Bruegel_the_Elder_-_Peasant_Wedding_-_Google_Art_Project.jpg) |
-| Apotheosis of the Cats | ThÃ©ophile Steinlen | [link](https://commons.wikimedia.org/wiki/File:Apoth%C3%A9ose_des_chats_-_Steinlen.jpg) |
+| Apotheosis of the Cats | Théophile Steinlen | [link](https://commons.wikimedia.org/wiki/File:Apoth%C3%A9ose_des_chats_-_Steinlen.jpg) |
 | Cats of the Tokaido | Utagawa Kuniyoshi | [link](https://commons.wikimedia.org/wiki/File:Cats_suggested_as_the_fifty-three_stations_of_the_Tokaido.jpg) |
 | My Wife's Lovers | Carl Kahler | [link](https://commons.wikimedia.org/wiki/File:Carl_Kahler_-_My_Wife%27s_Lovers.jpg) |
 | Cat with her Kittens | Julius Adam | [link](https://commons.wikimedia.org/wiki/File:Julius_Adam_-_Cat_with_her_Kittens.jpg) |
 | Making Music | Henriette Ronner-Knip | [link](https://commons.wikimedia.org/wiki/File:Henriette_ronner-knip_making_music.jpg) |
 | The Bachelor Party | Louis Wain | [link](https://commons.wikimedia.org/wiki/File:Louis_Wain_The_bachelor_party.jpg) |
 | Boating | Edouard Manet | [link](https://www.metmuseum.org/art/collection/search/436947) |
-| Haystacks: Autumn | Jean-FranÃ§ois Millet | [link](https://www.metmuseum.org/art/collection/search/437097) |
+| Haystacks: Autumn | Jean-François Millet | [link](https://www.metmuseum.org/art/collection/search/437097) |
 | The Great Wave off Kanagawa | Katsushika Hokusai | [link](https://www.metmuseum.org/art/collection/search/45434) |
 | Wheat Field with Cypresses | Vincent van Gogh | [link](https://www.metmuseum.org/art/collection/search/436535) |

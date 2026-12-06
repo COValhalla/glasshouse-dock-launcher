@@ -87,7 +87,8 @@ input::placeholder{color:var(--w60)}
 .main{flex:1 1 260px;min-width:0}
 /* an On/Off switch stays beside its text, as in Glasshouse */
 .row.tight{flex-wrap:nowrap}
-.row.tight .main{flex-basis:auto}
+.row.tight .main{flex:1 1 0}
+.row.tight .ctl{flex:0 0 auto}
 .title{font-weight:600;font-size:14px;color:var(--w90);letter-spacing:.02em}
 .desc{font-size:14px;color:var(--w60);margin-top:3px;line-height:1.45;max-width:62ch}
 .ctl{flex:0 1 auto;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-items:center}
