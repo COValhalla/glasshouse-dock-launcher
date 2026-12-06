@@ -12,7 +12,6 @@
 *{box-sizing:border-box}
 html,body{margin:0;background:#0b0e15;color:#eef1f6;font-family:"Outfit","Manrope",Arial,sans-serif}
 body{padding:28px 18px 80px;max-width:1100px;margin:0 auto}
-html.tv,.tv body{height:100%;overflow-y:auto}
 .tv body{padding:60px 90px 120px;font-size:24px;max-width:none}
 h1{font-size:32px;font-weight:600;margin:0 0 6px}
 .sub{opacity:.6;margin:0 0 26px;font-size:17px}
@@ -331,8 +330,12 @@ input[type=text]{background:#222a39;border:0;border-radius:12px;padding:11px 14p
     if (!el) return;
     el.classList.add('focus');
     if (el.tagName === 'INPUT') el.focus(); else if (document.activeElement && document.activeElement.tagName === 'INPUT') document.activeElement.blur();
+    /* the page scrolls, not body: keep the focused control clear of the screen's edges */
     var r = el.getBoundingClientRect();
-    if (r.top < 80 || r.bottom > innerHeight - 80) window.scrollBy(0, r.top - innerHeight / 2);
+    if (r.top < 80 || r.bottom > innerHeight - 80) {
+      var page = document.scrollingElement || document.documentElement;
+      page.scrollTop += r.top + r.height / 2 - innerHeight / 2;
+    }
   }
   function nearest(dir) {
     if (!current) return controls()[0];
