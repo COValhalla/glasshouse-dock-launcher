@@ -1,155 +1,192 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
 <title>Dock settings</title>
-<!-- Glasshouse Dock settings. On the TV it opens in a frame over the dock
-     (Down, Settings): arrows, OK, Back. On a phone or computer on the same
-     Wi-Fi: http://<tv>:8080/home/launcher/settings.html. Every change is
-     saved at once, through Glasshouse's launcher storage. ES5. -->
+<!-- Glasshouse Dock settings for a phone or computer on the same Wi-Fi:
+     http://<tv>:8080/home/launcher/settings.html. Laid out like Glasshouse's
+     own web dashboard, so it reads as part of the same system. The TV has its
+     own page, settings-tv.html. Every change is saved at once, through
+     Glasshouse's launcher storage. ES5. -->
+<script>
+/* The TV opens settings-tv.html; an older link with ?tv=1 goes there too. */
+if (/[?&]tv=1/.test(location.search)) location.replace('settings-tv.html');
+/* Glasshouse's dashboard theme (Auto, Dark or Light) is kept in this address's
+   storage, so the choice made there carries over here. */
+(function () {
+  var s = null, m = window.matchMedia && matchMedia('(prefers-color-scheme: dark)');
+  try { s = localStorage.getItem('theme'); } catch (e) {}
+  if (s === 'light' || (s !== 'dark' && m && m.media !== 'not all' && !m.matches)) document.documentElement.setAttribute('data-theme', 'light');
+})();
+</script>
 <style>
-*{box-sizing:border-box}
-html,body{margin:0;background:#0b0e15;color:#eef1f6;font-family:"Outfit","Manrope",Arial,sans-serif}
-body{padding:28px 18px 80px;max-width:1100px;margin:0 auto}
-.tv body{padding:60px 90px 120px;font-size:24px;max-width:none}
-h1{font-size:32px;font-weight:600;margin:0 0 6px}
-.sub{opacity:.6;margin:0 0 26px;font-size:17px}
-.tv .sub{font-size:22px}
-section{background:#141924;border-radius:20px;padding:22px 24px;margin:0 0 20px}
-h2{font-size:21px;font-weight:600;margin:0 0 16px;opacity:.9}
-.tv h2{font-size:28px}
-.row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid rgba(255,255,255,.06);flex-wrap:wrap}
-.row:first-of-type{border-top:0}
-.row label{font-size:17px;opacity:.9}
-.tv .row label{font-size:23px}
-.seg{display:flex;gap:6px;flex-wrap:wrap}
-button,input{font:inherit;color:inherit;outline:none}
-.seg button,.btn{background:#222a39;border:0;border-radius:12px;padding:10px 16px;font-size:16px;cursor:pointer;transition:background .12s,box-shadow .12s}
-.tv .seg button,.tv .btn{font-size:21px;padding:13px 20px}
-.seg button.on{background:#e9eef6;color:#0b0e15;font-weight:600}
-input[type=text]{background:#222a39;border:0;border-radius:12px;padding:11px 14px;min-width:240px}
-.focus,:focus{box-shadow:0 0 0 3px #fff!important}
-#dockList{display:flex;flex-wrap:wrap;gap:12px}
-.item{width:190px;background:#1c2330;border-radius:16px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
-.tv .item{width:250px}
-@media (max-width:600px){html:not(.tv) .item{width:calc(50% - 6px)}}
-.item img,.item .ph{width:64px;height:64px;object-fit:contain;border-radius:12px}
-.item .ph{display:flex;align-items:center;justify-content:center;background:#2b3446;font-size:13px}
-.item .name{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.tv .item .name{font-size:18px}
-.item .tools{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
-.item .tools button{background:#2b3446;border:0;border-radius:9px;width:32px;height:32px;cursor:pointer;font-size:16px}
-.tv .item .tools button{width:44px;height:42px;font-size:20px}
-.sw{width:22px;height:22px;border-radius:50%;display:inline-block;border:2px solid rgba(255,255,255,.4);vertical-align:middle}
-#pool{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-#pool button{background:#1c2330;border:0;border-radius:12px;padding:8px 12px 8px 8px;display:flex;align-items:center;gap:10px;cursor:pointer;font-size:15px}
-.tv #pool button{font-size:19px}
-#pool img,#pool .ph{width:34px;height:34px;object-fit:contain}
-#status{position:fixed;right:20px;bottom:20px;background:#1f8a4c;padding:10px 18px;border-radius:12px;opacity:0;transition:opacity .3s;font-size:16px}
-#status.err{background:#a3362b}
-.colors{display:flex;gap:8px;flex-wrap:wrap}
-.colors button{width:40px;height:40px;border-radius:50%;border:2px solid rgba(255,255,255,.25);padding:0;cursor:pointer}
-.colors button.on{border-color:#fff;transform:scale(1.12)}
-#places button{display:block;margin-top:8px}
-#galGrid{display:flex;flex-wrap:wrap;gap:10px;padding:12px 0 4px}
-#galGrid button{width:160px;height:90px;border-radius:10px;border:3px solid transparent;padding:0;overflow:hidden;cursor:pointer;background:#222a39}
-.tv #galGrid button{width:200px;height:113px}
-#galGrid button img{width:100%;height:100%;object-fit:cover;display:block}
-#galGrid button.on{border-color:#fff}
-.hint{opacity:.55;font-size:14px;line-height:1.45}
-.tv .hint{font-size:18px}
-.note{opacity:.75;font-size:15px;margin:0 0 10px;line-height:1.5}
-.tv .note{font-size:20px}
-.note b{font-weight:600}
+/* Glasshouse's web look, after its ui.css: white on black at opacity steps,
+   Outfit for the few things meant to be looked at, Manrope for the rest. Colour
+   only for state: green for on, amber for a warning, red for taking away.
+   Selection is shown by inversion. The fonts are Glasshouse's, served by the TV. */
+@font-face{font-family:'Outfit';src:url('/assets/fonts/Outfit.ttf') format('truetype');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Manrope';src:url('/assets/fonts/Manrope.ttf') format('truetype');font-weight:200 800;font-display:swap}
+:root{
+  color-scheme:dark;
+  --bg:#000;--fg:255,255,255;
+  --w06:rgba(var(--fg),.06);--w10:rgba(var(--fg),.10);--w25:rgba(var(--fg),.25);--w40:rgba(var(--fg),.40);
+  --w60:rgba(var(--fg),.60);--w70:rgba(var(--fg),.70);--w80:rgba(var(--fg),.80);--w90:rgba(var(--fg),.90);--w100:rgba(var(--fg),1);
+  --edge:rgba(var(--fg),.40);--green:#30DE61;--cand:#FFB04F;--red:#FF3030;--btn-on-fg:#000;
+  --gut:clamp(20px,5vw,64px);--h-sec:clamp(20px,2.2vw,25px);--r-sm:4px;--r-md:8px
+}
+[data-theme="light"]{color-scheme:light;--bg:#f5f5f5;--fg:0,0,0;--edge:rgba(var(--fg),.45);--green:#157f37;--cand:#9c6218;--red:#d42020;--btn-on-fg:#fff}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--w80);font:400 16px/1.5 'Manrope',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  padding:var(--gut) var(--gut) calc(var(--gut) * 2);max-width:1100px;margin:0 auto;-webkit-font-smoothing:antialiased}
+
+/* masthead: a tracked label, then the page in the thin display face */
+.kick{font-weight:500;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--w60)}
+h1{font-family:'Outfit',sans-serif;font-weight:200;font-size:clamp(30px,4.4vw,44px);line-height:1.1;color:var(--w100);margin:6px 0 6px;letter-spacing:.005em}
+.lead{font-size:14px;color:var(--w60);max-width:62ch}
+
+/* buttons: square, outlined, in capitals; the chosen one inverted */
+button{font:500 12px 'Manrope',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--w80);background:transparent;
+  border:1px solid var(--edge);border-radius:var(--r-sm);height:32px;padding:0 12px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;
+  transition:color .16s ease,border-color .16s ease,background-color .16s ease}
+button:hover{color:var(--w100);border-color:var(--w70)}
+button:active{background-color:var(--w10)}
+button.on,button.on:hover{color:var(--btn-on-fg);background:var(--w100);border-color:var(--w100)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--w80);outline-offset:2px}
+button[disabled]{opacity:.28;cursor:not-allowed}
+button[disabled]:hover{color:var(--w80);border-color:var(--edge)}
+button.bad{color:var(--red);border-color:var(--red)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+/* a switch: ON is green with a lit dot, OFF an empty ring */
+.pill{min-width:116px;gap:8px}
+.pill::before{content:'';width:7px;height:7px;border-radius:50%;flex:none;background:currentColor}
+.pill.good{color:var(--green);border-color:var(--green)}
+.pill.good::before{box-shadow:0 0 6px var(--green)}
+.pill.idle{color:var(--w60)}
+.pill.idle::before{background:transparent;box-shadow:inset 0 0 0 1.5px var(--w40)}
+.pill.good:hover{color:var(--green);border-color:var(--green);background:var(--w06)}
+select{font:500 12.5px 'Manrope',sans-serif;letter-spacing:.08em;height:32px;min-width:116px;max-width:100%;padding:0 30px 0 10px;
+  color:var(--w100);background-color:transparent;border:1px solid var(--edge);border-radius:var(--r-sm);cursor:pointer;-webkit-appearance:none;appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+  background-position:calc(100% - 16px) 55%,calc(100% - 11px) 55%;background-size:5px 5px;background-repeat:no-repeat}
+select option,select optgroup{background-color:var(--bg);color:var(--w100)}
+input[type=text],input[type=search]{font:400 14px 'Manrope',sans-serif;letter-spacing:.03em;color:var(--w100);background:transparent;
+  border:1px solid var(--edge);border-radius:var(--r-sm);padding:0 12px;height:44px;min-width:0;outline:none}
+input[type=text]:focus,input[type=search]:focus{border-color:var(--w100)}
+input::placeholder{color:var(--w60)}
+
+/* the sections, along the top as on the TV */
+.nav{margin:28px 0 30px}
+.sec{font-family:'Outfit',sans-serif;font-weight:300;font-size:var(--h-sec);color:var(--w100);border-bottom:1px solid var(--w25);padding:0 0 12px;margin-bottom:6px}
+.grp{font-weight:500;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--w60);margin:30px 0 2px}
+/* a row: what it is on the left, its control on the right */
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px 16px;padding:14px 0;border-bottom:1px solid var(--w06);flex-wrap:wrap}
+.main{flex:1 1 260px;min-width:0}
+/* an On/Off switch stays beside its text, as in Glasshouse */
+.row.tight{flex-wrap:nowrap}
+.row.tight .main{flex-basis:auto}
+.title{font-weight:600;font-size:14px;color:var(--w90);letter-spacing:.02em}
+.desc{font-size:14px;color:var(--w60);margin-top:3px;line-height:1.45;max-width:62ch}
+.ctl{flex:0 1 auto;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-items:center}
+#addSel{width:320px}
+.ctl{max-width:100%;min-width:0}
+.note{font-size:14px;color:var(--w60);border-left:2px solid var(--w25);padding:10px 14px;margin:16px 0;max-width:64ch;line-height:1.5}
+.note.warn{border-left-color:var(--cand)}
+.note a{color:var(--w90);text-underline-offset:3px}
+.note b{font-weight:600;color:var(--w80)}
+@media (max-width:620px){
+  .ctl.wide{flex-basis:100%;justify-content:flex-start}
+}
+
+/* colours, as round swatches; the chosen one ringed */
+.sw{width:30px;height:30px;min-width:0;padding:0;border-radius:50%;border:1px solid var(--w25)}
+.sw:hover{border-color:var(--w70)}
+.sw.on,.sw.on:hover{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--w100);border-color:var(--w25)}
+.sw.own{background:linear-gradient(135deg,#9361f0,#28a9f0)}
+
+/* the dock: one row per tile */
+.ent{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--w06)}
+.ent .main{flex:1 1 auto}
+.ic{width:40px;height:40px;border-radius:var(--r-md);object-fit:contain;background:var(--w06);flex:none;display:inline-flex;align-items:center;justify-content:center;
+  font-weight:600;font-size:15px;color:var(--w70)}
+.ent .ctl{flex-wrap:nowrap}
+.ent .ctl button.sq{width:32px;padding:0;font-size:15px;letter-spacing:0}
+.ent.open{border-bottom-color:transparent}
+.edit{padding:4px 0 18px 54px;border-bottom:1px solid var(--w06)}
+.edit .row{border-bottom:0;padding:10px 0}
+.edit .ctl{justify-content:flex-start}
+.iconform{display:flex;gap:6px;flex-wrap:wrap;width:100%}
+.iconform input{flex:1 1 220px;height:32px}
+@media (max-width:620px){.edit{padding-left:0}}
+
+/* the paintings */
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;margin:14px 0 4px}
+.gal button{display:block;position:relative;height:auto;padding:0;aspect-ratio:16/9;border-radius:var(--r-sm);overflow:hidden;border:1px solid var(--w25);background:var(--w06)}
+.gal button img{width:100%;height:100%;object-fit:cover;display:block}
+.gal button.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--w100);background:var(--w06)}
+.gal button.on::after{content:'';position:absolute;right:7px;bottom:7px;width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 2px #000}
+.galname{font-size:14px;color:var(--w60);margin-top:10px}
+.galname b{color:var(--w90);font-weight:600}
+
+/* Darken: a fader with its value */
+.fader{display:flex;align-items:center;gap:14px;min-width:min(320px,100%)}
+.fader input{flex:1;-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;background:var(--w25);outline:none;cursor:pointer}
+.fader input::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--w100);border:0}
+.fader input::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--w100);border:0}
+.fader output{font-family:'Outfit',sans-serif;font-weight:300;font-size:20px;color:var(--w100);min-width:48px;text-align:right;font-variant-numeric:tabular-nums}
+
+.search{display:flex;gap:6px;flex-wrap:wrap;width:100%;margin-top:12px}
+.search input{flex:1 1 220px}
+.search button{height:44px;padding:0 18px}
+.results{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.results button{text-transform:none;letter-spacing:.02em;font-size:13px}
+
+#status{position:fixed;left:50%;bottom:24px;-webkit-transform:translateX(-50%);transform:translateX(-50%);background:var(--bg);border:1px solid var(--edge);
+  color:var(--w90);padding:10px 16px;border-radius:var(--r-sm);font:500 12px 'Manrope',sans-serif;letter-spacing:.08em;text-transform:uppercase;
+  opacity:0;pointer-events:none;transition:opacity .3s;box-shadow:0 12px 32px rgba(0,0,0,.35)}
+#status.on{opacity:1}
+#status.bad{color:var(--red);border-color:var(--red)}
 </style>
 </head>
 <body>
+<div class="kick">Glasshouse Dock</div>
 <h1>Dock settings</h1>
-<p class="sub" id="phone"></p>
-
-<section>
-  <h2>Dock</h2>
-  <div id="dockList"></div>
-  <div class="row"><label>Add to the dock (up to 8)</label></div>
-  <div id="pool"></div>
-</section>
-
-<section>
-  <h2>Look</h2>
-  <div class="row"><label>Style</label><div class="seg" data-k="style" data-v="tiles:Colour tiles,glass:Glass,liquid:Liquid glass,clear:Icons only"></div></div>
-  <div class="row"><label>Size</label><div class="seg" data-k="size" data-v="small:Small,medium:Medium,large:Large"></div></div>
-  <div class="row"><label>Position</label><div class="seg" data-k="position" data-v="bottom:Bottom,middle:Middle"></div></div>
-  <div class="row"><label>Frosted bar behind the dock<br><span class="hint">The blur costs the TV some drawing work; off is lighter.</span></label><div class="seg" data-k="bar" data-v="true:On,false:Off"></div></div>
-  <div class="row"><label>Names under the icons</label><div class="seg" data-k="labels" data-v="true:Always,focus:When focused,false:Never"></div></div>
-  <div class="row"><label>Focus colour</label><div class="colors" id="accent"></div></div>
-  <div class="row"><label>"More" hint under the dock</label><div class="seg" data-k="hint" data-v="true:Show,false:Hide"></div></div>
-</section>
-
-<section>
-  <h2>Background</h2>
-  <div class="row"><label>Picture</label><div class="seg" id="wallType"></div></div>
-  <div class="row" id="wallColors" style="display:none"><label>Colour</label><div class="colors" id="wallColor"></div></div>
-  <div class="row" id="wallGrads" style="display:none"><label>Gradient</label><div class="seg" id="wallGrad"></div></div>
-  <div id="wallGallery" style="display:none">
-    <div class="row"><label>Painting</label><div class="seg" id="galMode"></div></div>
-    <div class="row" id="galEveryRow"><label>Change every</label><div class="seg" id="galEvery"></div></div>
-    <div class="row"><label>Title and painter in the corner</label><div class="seg" id="galCaption"></div></div>
-    <div id="galGrid"></div>
-  </div>
-  <div class="row" id="wallGlass" style="display:none"><label class="hint">Glasshouse's own background for the time of day. To use your own pictures, upload them in the Glasshouse dashboard: Home, Background, Your own. Glasshouse scales them to 1920 &times; 1080.</label></div>
-  <div class="row"><label>Darken</label><div class="seg" data-k="dim" data-v="0:None,0.15:A little,0.3:More,0.5:A lot"></div></div>
-</section>
-
-<section>
-  <h2>Clock</h2>
-  <div class="row"><label>Clock</label><div class="seg" data-k="clock.show" data-v="true:Show,false:Hide"></div></div>
-  <div class="row"><label>Where</label><div class="seg" data-k="clock.position" data-v="top-left:Top left,top-center:Top,top-right:Top right,center:Centre,bottom-right:Above the dock"></div></div>
-  <div class="row"><label>Format</label><div class="seg" data-k="clock.format" data-v="24:24-hour,12:12-hour"></div></div>
-  <div class="row"><label>Size</label><div class="seg" data-k="clock.size" data-v="small:Small,medium:Medium,large:Large,huge:Huge"></div></div>
-  <div class="row"><label>Seconds</label><div class="seg" data-k="clock.seconds" data-v="true:Show,false:Hide"></div></div>
-  <div class="row"><label>Date</label><div class="seg" data-k="clock.date" data-v="true:Show,false:Hide"></div></div>
-  <div class="row"><label>Greeting ("Good evening")</label><div class="seg" data-k="greeting" data-v="true:Show,false:Hide"></div></div>
-</section>
-
-<section>
-  <h2>Weather</h2>
-  <div class="row"><label>Weather</label><div class="seg" data-k="weather.show" data-v="true:Show,false:Hide"></div></div>
-  <div class="row"><label>Units</label><div class="seg" data-k="weather.units" data-v="c:&deg;C,f:&deg;F"></div></div>
-  <div class="row"><label>City <span id="placeNow" style="opacity:.6"></span></label><div><input type="text" id="place" placeholder="Search a city"> <button class="btn" id="findPlace">Find</button><div id="places"></div></div></div>
-  <div class="row"><label class="hint">Forecasts from Open-Meteo.com, free and with no account. Only the city's position is sent.</label></div>
-</section>
-
-<section>
-  <h2>Elsewhere in Glasshouse</h2>
-  <p class="note">The old dock's start-up and clean-up switches are Glasshouse's own now, in its dashboard (<span class="dash"></span>):</p>
-  <p class="note"><b>Turning on into Home:</b> Home tab, Open Home at power-on.<br>
-  <b>Apps LG keeps loaded:</b> Apps tab, Apps kept ready in the background.<br>
-  <b>LG's background services:</b> Apps tab, Turn off background services.<br>
-  <b>Which apps and inputs exist, hidden or not:</b> Home tab, Rows and tiles.</p>
-</section>
-
-<div id="status">Saved</div>
+<p class="lead" id="lead">Changes show on the TV within a few seconds.</p>
+<div class="seg nav" id="nav" role="group" aria-label="Sections"></div>
+<div id="page"></div>
+<div id="status" role="status"></div>
 <script src="dock-data.js"></script>
 <script>
 (function () {
   'use strict';
-  var tv = /[?&]tv=1/.test(location.search);
-  if (tv) document.documentElement.className = 'tv';
   var D = window.DockData;
-  var START = new Date().getTime(), cfg = null, cat = { apps: [], inputs: [] };
   var $ = function (id) { return document.getElementById(id); };
-  var COLORS = ['', '#9361f0', '#28a9f0', '#17336a', '#1f6d4a', '#c4473d', '#d68b2a', '#e2407a', '#3a3f4b', '#101411', '#ffffff'];
-  var ACCENTS = ['#ffffff', '#ffd54a', '#6ec1ff', '#9361f0', '#3ce08a', '#ff6b6b'];
-  var REPLACE = { apps: 1, row2: 1, tileColors: 1, icons: 1 };   /* saved whole, not merged */
+  var START = new Date().getTime();
+  var cfg = null, cat = { apps: [], inputs: [] }, paintings = [], version = '';
   var loadFailed = false;   /* never save defaults over settings that could not be read */
+  var REPLACE = { apps: 1, row2: 1, tileColors: 1, icons: 1 };   /* saved whole, not merged */
 
-  function closestButton(el) { while (el && el !== document) { if (el.tagName === 'BUTTON') return el; el = el.parentNode; } return null; }
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function status(text, bad) { var s = $('status'); s.textContent = text; s.className = bad ? 'err' : ''; s.style.opacity = 1; clearTimeout(status.t); status.t = setTimeout(function () { s.style.opacity = 0; }, bad ? 3000 : 1200); }
-  function save(change) {
-    if (loadFailed) return status('Not saved: Glasshouse did not answer. Reopen settings and try again.', true);
-    var next = JSON.parse(JSON.stringify(cfg));
+  /* the same choices as the TV's settings page */
+  var TILE_COLORS = [['', 'The app’s own'], ['#9361f0', 'Purple'], ['#28a9f0', 'Blue'], ['#17336a', 'Navy'], ['#1f6d4a', 'Green'],
+    ['#c4473d', 'Red'], ['#d68b2a', 'Orange'], ['#e2407a', 'Pink'], ['#3a3f4b', 'Grey'], ['#101411', 'Black'], ['#ffffff', 'White']];
+  var ACCENTS = [['#ffffff', 'White'], ['#ffd54a', 'Yellow'], ['#6ec1ff', 'Blue'], ['#9361f0', 'Purple'], ['#3ce08a', 'Green'], ['#ff6b6b', 'Red']];
+  var WALL_COLORS = [['#080b12', 'Night'], ['#14213d', 'Navy'], ['#1b4332', 'Forest'], ['#3c1642', 'Plum'], ['#5c2018', 'Brick'], ['#2b2d42', 'Slate']];
+  var GRADIENTS = [['dusk', 'Dusk'], ['aurora', 'Aurora'], ['sunset', 'Sunset']];
+  var SYSTEM = /^(com\.webos\.|com\.lge\.|org\.webosbrew\.|com\.tvweb\.|com\.palm\.)/;
+  var SECTIONS = [['dock', 'Dock'], ['look', 'Look'], ['background', 'Background'], ['clock', 'Clock'], ['weather', 'Weather'], ['more', 'More']];
+  var section = 'dock', editing = null, query = '', places = null, placeNote = '';
+
+  /* ---- settings ---- */
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function get(k) { var o = cfg; k.split('.').forEach(function (p) { o = o == null ? o : o[p]; }); return o; }
+  function setObj(k, v) { var parts = k.split('.'), out = {}, o = out; parts.forEach(function (p, i) { if (i === parts.length - 1) o[p] = v; else { o[p] = {}; o = o[p]; } }); return out; }
+  function copy(o) { return JSON.parse(JSON.stringify(o)); }
+  function save(change, said) {
+    if (loadFailed) return status('Not saved: Glasshouse did not answer. Reload and try again.', true);
+    var next = copy(cfg);
     Object.keys(change).forEach(function (k) {
       var v = change[k];
       if (!REPLACE[k] && v && typeof v === 'object' && !Array.isArray(v) && next[k] && typeof next[k] === 'object') next[k] = D.merge(next[k], v);
@@ -157,220 +194,285 @@ input[type=text]{background:#222a39;border:0;border-radius:12px;padding:11px 14p
     });
     cfg = D.clean(next);
     draw();
-    D.save(cfg, function (err) { if (err) status('Could not save: ' + err.message, true); else status('Saved'); });
+    D.save(cfg, function (err) { status(err ? 'Could not save: ' + err.message : said || 'Saved', !!err); });
   }
-  function get(k) { var o = cfg; k.split('.').forEach(function (p) { o = o == null ? o : o[p]; }); return o; }
-  function setObj(k, v) { var parts = k.split('.'), out = {}, o = out; parts.forEach(function (p, i) { if (i === parts.length - 1) o[p] = v; else { o[p] = {}; o = o[p]; } }); return out; }
-  function parse(v) { return v === 'true' ? true : v === 'false' ? false : /^[0-9.]+$/.test(v) && v.indexOf('.') >= 0 ? Number(v) : v === '0' ? 0 : v; }
-  function byId(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+  var statusT = null;
+  function status(text, bad) {
+    var s = $('status'); s.textContent = text; s.className = 'on' + (bad ? ' bad' : '');
+    clearTimeout(statusT); statusT = setTimeout(function () { s.className = bad ? 'bad' : ''; }, bad ? 3500 : 1300);
+  }
 
-  function title(entry) {
-    var kind = entry.split(':')[0], id = entry.slice(kind.length + 1);
-    if (kind === 'app') { var a = byId(cat.apps, id); return a ? a.title : id; }
-    if (kind === 'dev') { var d = byId(cat.inputs, id); return d ? d.title : id; }
+  function byId(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+  function kindOf(e) { return e.split(':')[0]; }
+  function idOf(e) { return e.slice(kindOf(e).length + 1); }
+  function title(e) {
+    var k = kindOf(e), id = idOf(e), x;
+    if (k === 'app') { x = byId(cat.apps, id); return x ? x.title : id; }
+    if (k === 'dev') { x = byId(cat.inputs, id); return x ? x.title : id; }
     return { settings: 'Settings', allapps: 'All apps', lghome: 'LG Home' }[id] || id;
   }
-  function pic(entry) {
-    var kind = entry.split(':')[0], id = entry.slice(kind.length + 1);
-    if (cfg && cfg.icons[entry]) return '<img src="' + esc(cfg.icons[entry]) + '" alt="">';
-    if (kind === 'app') {
+  function icon(e) {
+    var k = kindOf(e), id = idOf(e);
+    if (cfg.icons[e]) return '<img class="ic" src="' + esc(cfg.icons[e]) + '" alt="">';
+    if (k === 'app') {
       var a = byId(cat.apps, id), u = (a && a.icon) || '';
-      if (!u) return '<div class="ph">' + esc(String((a && a.title) || id).charAt(0).toUpperCase()) + '</div>';
-      return '<img src="' + esc(u + (u.indexOf('?') >= 0 ? '&' : '?') + 'v=' + START) + '" alt="">';
+      if (u) return '<img class="ic" src="' + esc(u + (u.indexOf('?') >= 0 ? '&' : '?') + 'v=' + START) + '" alt="">';
+      return '<span class="ic">' + esc(String((a && a.title) || id).charAt(0).toUpperCase()) + '</span>';
     }
-    return '<div class="ph">' + (kind === 'dev' ? 'HDMI' : '&#9881;') + '</div>';
+    return '<span class="ic">' + (k === 'dev' ? 'IN' : '&#9881;') + '</span>';
   }
   function dockEntries() {
-    return cfg.apps.length ? cfg.apps.slice() : cat.apps.filter(function (a) { return !a.hidden && !/^(com\.webos\.|com\.lge\.|org\.webosbrew\.|com\.tvweb\.|com\.palm\.)/.test(a.id); }).slice(0, 6).map(function (a) { return 'app:' + a.id; });
+    return cfg.apps.length ? cfg.apps.slice() : cat.apps.filter(function (a) { return !a.hidden && !SYSTEM.test(a.id); })
+      .slice(0, 6).map(function (a) { return 'app:' + a.id; });
   }
+  function painting(id) { for (var i = 0; i < paintings.length; i++) if (paintings[i].id === id) return paintings[i]; return null; }
 
-  function draw() {
-    var list = dockEntries();
-    $('dockList').innerHTML = list.map(function (e, i) {
-      var c = cfg.tileColors[e] || '';
-      return '<div class="item">' + pic(e) + '<div class="name">' + esc(title(e)) + '</div><div class="tools">' +
-        '<button data-act="left" data-i="' + i + '" title="Move left">&#9664;</button>' +
-        '<button data-act="color" data-i="' + i + '" title="Tile colour"><span class="sw" style="background:' + (c || 'linear-gradient(135deg,#9361f0,#28a9f0)') + '"></span></button>' +
-        '<button data-act="right" data-i="' + i + '" title="Move right">&#9654;</button>' +
-        '<button data-act="icon" data-i="' + i + '" title="Your own icon">&#9998;</button>' +
-        '<button data-act="del" data-i="' + i + '" title="Remove">&#10005;</button></div></div>';
-    }).join('');
-    var inDock = {}; list.forEach(function (e) { inDock[e] = 1; });
-    var pool = cat.apps.filter(function (a) { return !a.hidden; }).map(function (a) { return 'app:' + a.id; })
-      .concat(cat.inputs.filter(function (d) { return !d.unused && !d.hidden; }).map(function (d) { return 'dev:' + d.id; }));
-    $('pool').innerHTML = list.length >= 8 ? '<span style="opacity:.6">The dock is full. Remove one to add another.</span>' :
-      pool.filter(function (e) { return !inDock[e]; }).map(function (e) { return '<button data-add="' + esc(e) + '">' + pic(e) + esc(title(e)) + '</button>'; }).join('');
+  /* ---- pieces ---- */
+  function row(t, d, ctl, wide) {
+    return '<div class="row"><div class="main"><div class="title">' + esc(t) + '</div>' + (d ? '<div class="desc">' + d + '</div>' : '') + '</div>' +
+      '<div class="ctl' + (wide ? ' wide' : '') + '">' + ctl + '</div></div>';
+  }
+  function grp(t) { return '<div class="grp">' + esc(t) + '</div>'; }
+  function data(k, v) { return ' data-k="' + esc(k) + '" data-v="' + esc(JSON.stringify(v)) + '"'; }
+  /* one button per choice, the chosen one inverted */
+  function seg(key, opts) {
+    var cur = String(get(key));
+    return opts.map(function (o) { return '<button type="button"' + data(key, o[0]) + (String(o[0]) === cur ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + esc(o[1]) + '</button>'; }).join('');
+  }
+  function sw(key, opts) {
+    var cur = String(get(key));
+    return opts.map(function (o) { return '<button type="button" class="sw' + (String(o[0]) === cur ? ' on' : '') + (o[0] ? '' : ' own') + '"' + data(key, o[0]) +
+      (o[0] ? ' style="background:' + o[0] + '"' : '') + ' title="' + esc(o[1]) + '" aria-label="' + esc(o[1]) + '"></button>'; }).join('');
+  }
+  function pill(key) {
+    var on = !!get(key);
+    return '<button type="button" class="pill ' + (on ? 'good' : 'idle') + '"' + data(key, !on) + ' aria-pressed="' + on + '">' + (on ? 'On' : 'Off') + '</button>';
+  }
+  function choiceRow(t, d, key, opts) { return row(t, d, seg(key, opts), opts.length > 2); }
+  function toggleRow(t, d, key) { return row(t, d, pill(key)).replace('<div class="row">', '<div class="row tight">'); }
 
-    Array.prototype.forEach.call(document.querySelectorAll('.seg[data-k]'), function (s) {
-      var k = s.getAttribute('data-k'), cur = String(get(k));
-      s.innerHTML = s.getAttribute('data-v').split(',').map(function (p) {
-        var kv = p.split(':'), v = kv[0];
-        return '<button data-k="' + k + '" data-val="' + v + '" class="' + (String(parse(v)) === cur ? 'on' : '') + '">' + kv.slice(1).join(':') + '</button>';
-      }).join('');
+  /* ---- sections ---- */
+  function dockSection() {
+    var list = dockEntries(), h = '<div class="sec">Dock</div>' + grp('In the dock, left to right');
+    if (!list.length) h += '<div class="note">Nothing in the dock yet. Add an app or input below.</div>';
+    list.forEach(function (e, i) {
+      var open = editing === e, c = cfg.tileColors[e] || '';
+      h += '<div class="ent' + (open ? ' open' : '') + '">' + icon(e) +
+        '<div class="main"><div class="title">' + esc(title(e)) + '</div><div class="desc">Place ' + (i + 1) + ' of ' + list.length +
+        (c ? ' · ' + esc(colorName(c)) : '') + (cfg.icons[e] ? ' · your own icon' : '') + '</div></div>' +
+        '<div class="ctl"><button type="button" class="sq" data-move="' + i + '" data-d="-1"' + (i ? '' : ' disabled') + ' aria-label="Move left">&#8249;</button>' +
+        '<button type="button" class="sq" data-move="' + i + '" data-d="1"' + (i < list.length - 1 ? '' : ' disabled') + ' aria-label="Move right">&#8250;</button>' +
+        '<button type="button" data-edit="' + esc(e) + '"' + (open ? ' class="on"' : '') + '>Edit</button></div></div>';
+      if (open) h += '<div class="edit">' +
+        row('Tile colour', cfg.style === 'tiles' ? 'Its tile in the Colour tiles style.' : 'Shown with the Colour tiles style (Look, Style).',
+          TILE_COLORS.map(function (o) { return '<button type="button" class="sw' + (o[0] === c ? ' on' : '') + (o[0] ? '' : ' own') + '" data-tile="' + esc(o[0]) + '"' +
+            (o[0] ? ' style="background:' + o[0] + '"' : '') + ' title="' + esc(o[1]) + '" aria-label="' + esc(o[1]) + '"></button>'; }).join(''), true) +
+        '<div class="row"><div class="main"><div class="title">Icon</div><div class="desc">A picture of your own: an https:// address, or a path on the TV. Empty puts back the app’s icon.</div>' +
+        '<form class="iconform" data-iconform="1"><input type="text" id="iconUrl" value="' + esc(cfg.icons[e] || '') + '" placeholder="https://…" autocomplete="off" spellcheck="false">' +
+        '<button type="submit">Save</button>' + (cfg.icons[e] ? '<button type="button" data-iconreset="1">The app’s</button>' : '') + '</form></div></div>' +
+        row('Take out of the dock', 'It stays on the TV, and in All apps.', '<button type="button" class="bad" data-remove="1">Take out</button>') +
+        '</div>';
     });
-    $('accent').innerHTML = ACCENTS.map(function (c) { return '<button data-accent="' + c + '" class="' + (cfg.accent === c ? 'on' : '') + '" style="background:' + c + '"></button>'; }).join('');
-    var wt = cfg.wallpaper.type;
-    $('wallType').innerHTML = [['gallery', 'Paintings'], ['glasshouse', 'Glasshouse'], ['color', 'Colour'], ['gradient', 'Gradient']].map(function (p) {
-      return '<button data-wall="' + p[0] + '" class="' + (wt === p[0] ? 'on' : '') + '">' + p[1] + '</button>';
-    }).join('');
-    $('wallColors').style.display = wt === 'color' ? '' : 'none';
-    $('wallGrads').style.display = wt === 'gradient' ? '' : 'none';
-    $('wallGlass').style.display = wt === 'glasshouse' ? '' : 'none';
-    $('wallGallery').style.display = wt === 'gallery' ? '' : 'none';
-    if (wt === 'gallery') drawGallery();
-    $('wallColor').innerHTML = ['#080b12', '#14213d', '#1b4332', '#3c1642', '#5c2018', '#2b2d42'].map(function (c) {
-      return '<button data-wcolor="' + c + '" class="' + (cfg.wallpaper.value === c ? 'on' : '') + '" style="background:' + c + '"></button>';
-    }).join('');
-    $('wallGrad').innerHTML = [['dusk', 'Dusk'], ['aurora', 'Aurora'], ['sunset', 'Sunset']].map(function (p) {
-      return '<button data-wgrad="' + p[0] + '" class="' + (cfg.wallpaper.value === p[0] ? 'on' : '') + '">' + p[1] + '</button>';
-    }).join('');
-    $('placeNow').textContent = cfg.weather.place ? '(' + cfg.weather.place + ')' : '(none yet)';
-    refocus();
+    var inDock = {}; list.forEach(function (e) { inDock[e] = 1; });
+    var apps = cat.apps.filter(function (a) { return !a.hidden && !inDock['app:' + a.id]; });
+    var ins = cat.inputs.filter(function (d) { return !d.unused && !d.hidden && !inDock['dev:' + d.id]; });
+    h += grp('Add');
+    if (list.length >= 8) h += row('The dock is full', 'It holds eight. Take one out to add another.', '');
+    else h += row('Add an app or input', 'Adds it at the end of the dock. ' + (8 - list.length) + ' of 8 places free.',
+      '<select id="addSel" aria-label="Add an app or input"><option value="">Choose…</option>' +
+      (apps.length ? '<optgroup label="Apps">' + apps.map(function (a) { return '<option value="app:' + esc(a.id) + '">' + esc(a.title) + '</option>'; }).join('') + '</optgroup>' : '') +
+      (ins.length ? '<optgroup label="Inputs">' + ins.map(function (d) { return '<option value="dev:' + esc(d.id) + '">' + esc(d.title) + '</option>'; }).join('') + '</optgroup>' : '') +
+      '</select>');
+    return h;
+  }
+  function colorName(c) { for (var i = 0; i < TILE_COLORS.length; i++) if (TILE_COLORS[i][0] === c) return TILE_COLORS[i][1]; return c; }
+
+  function lookSection() {
+    return '<div class="sec">Look</div>' + grp('Tiles') +
+      choiceRow('Style', 'How each app is drawn. Colour tiles take the app’s colour, or one you choose under Dock.', 'style',
+        [['tiles', 'Colour tiles'], ['glass', 'Glass'], ['liquid', 'Liquid glass'], ['clear', 'Icons only']]) +
+      choiceRow('Size', 'How big the tiles are.', 'size', [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large']]) +
+      choiceRow('Position', 'Where the dock sits on the screen.', 'position', [['bottom', 'Bottom'], ['middle', 'Middle']]) +
+      toggleRow('Frosted bar', 'A blurred bar behind the dock. The blur costs the TV some drawing work; off is lighter.', 'bar') +
+      choiceRow('Names under the icons', 'Each app’s name under its tile.', 'labels', [[true, 'Always'], ['focus', 'When selected'], [false, 'Never']]) +
+      grp('Around the dock') +
+      row('Highlight colour', 'The ring around the selected tile.', sw('accent', ACCENTS), true) +
+      toggleRow('“More” hint', 'A small reminder under the dock that Down opens Settings, All apps and LG Home.', 'hint');
   }
 
-  document.addEventListener('click', function (e) {
-    var b = closestButton(e.target);
-    if (!b || !cfg) return;
-    var list = dockEntries(), i = +b.getAttribute('data-i'), t;
-    if (b.hasAttribute('data-k')) return save(setObj(b.getAttribute('data-k'), parse(b.getAttribute('data-val'))));
-    if (b.hasAttribute('data-add')) { list.push(b.getAttribute('data-add')); return save({ apps: list }); }
-    var act = b.getAttribute('data-act');
-    if (act === 'left' && i > 0) { t = list[i - 1]; list[i - 1] = list[i]; list[i] = t; return save({ apps: list }); }
-    if (act === 'right' && i < list.length - 1) { t = list[i + 1]; list[i + 1] = list[i]; list[i] = t; return save({ apps: list }); }
-    if (act === 'icon') {
-      var u = window.prompt('Address of a picture for ' + title(list[i]) + ' (https://... or /path on the TV). Empty puts back the app icon.', cfg.icons[list[i]] || '');
-      if (u === null) return;
-      var ic = JSON.parse(JSON.stringify(cfg.icons));
-      if (u.replace(/^\s+|\s+$/g, '')) ic[list[i]] = u.replace(/^\s+|\s+$/g, ''); else delete ic[list[i]];
-      return save({ icons: ic });
+  function backgroundSection() {
+    var w = cfg.wallpaper, h = '<div class="sec">Background</div>' + grp('Picture');
+    h += row('Background', 'What is behind the dock.', [['gallery', 'Paintings'], ['glasshouse', 'Glasshouse'], ['color', 'Colour'], ['gradient', 'Gradient']].map(function (o) {
+      return '<button type="button" data-wall="' + o[0] + '"' + (w.type === o[0] ? ' class="on"' : '') + '>' + o[1] + '</button>';
+    }).join(''), true);
+    if (w.type === 'gallery') {
+      var rot = w.value === 'rotate', p = painting(w.value);
+      h += row('Painting', rot ? 'The 27 paintings take turns.' : 'The one painting you choose below.',
+        '<button type="button" data-gal="rotate"' + (rot ? ' class="on"' : '') + '>A new one regularly</button>' +
+        '<button type="button" data-gal="' + esc(rot ? (paintings[0] || {}).id || 'rotate' : w.value) + '"' + (rot ? '' : ' class="on"') + '>Always the same</button>', true);
+      if (rot) h += choiceRow('Change every', 'How long each painting stays.', 'wallpaper.every', [[10, '10 minutes'], [30, '30 minutes'], [60, 'Hour']]);
+      else h += '<div class="gal">' + paintings.map(function (q) {
+        return '<button type="button" data-gal="' + esc(q.id) + '"' + (q.id === w.value ? ' class="on"' : '') + ' title="' + esc(q.title + ', ' + q.artist) + '">' +
+          '<img src="gallery/thumbs/' + encodeURIComponent(q.id) + '" alt="' + esc(q.title) + '" loading="lazy"></button>';
+      }).join('') + '</div>' + (p ? '<div class="galname"><b>' + esc(p.title) + '</b>, ' + esc(p.artist) + '</div>' : '');
+      h += toggleRow('Title and painter', 'The painting’s title and painter, small in a corner.', 'wallpaper.caption');
+    } else if (w.type === 'glasshouse') {
+      h += '<div class="note">The background Glasshouse Home uses for the time of day. To use your own pictures, upload them in the ' +
+        '<a href="/">Glasshouse dashboard</a>: <b>Home</b>, <b>Background</b>, <b>Your own</b>. Glasshouse scales them to 1920 × 1080.</div>';
+    } else if (w.type === 'color') {
+      h += row('Colour', 'A plain colour behind the dock.', sw('wallpaper.value', WALL_COLORS), true);
+    } else {
+      h += choiceRow('Gradient', 'A soft gradient behind the dock.', 'wallpaper.value', GRADIENTS);
     }
-    if (act === 'del') { list.splice(i, 1); return save({ apps: list }); }
-    if (act === 'color') {
-      var cur = cfg.tileColors[list[i]] || '', next = COLORS[(COLORS.indexOf(cur) + 1) % COLORS.length], tc = JSON.parse(JSON.stringify(cfg.tileColors));
-      if (next) tc[list[i]] = next; else delete tc[list[i]];
+    var pct = Math.round(cfg.dim * 100);
+    h += grp('Over the picture') + row('Darken', 'Dims the picture so the clock and tiles stand out. 0% leaves it as it is.',
+      '<label class="fader"><input type="range" id="dim" min="0" max="70" step="5" value="' + pct + '" aria-label="Darken"><output id="dimOut">' + pct + '%</output></label>', true);
+    return h;
+  }
+
+  function clockSection() {
+    return '<div class="sec">Clock</div>' + grp('Clock') +
+      toggleRow('Clock', 'The time over the picture.', 'clock.show') +
+      choiceRow('Where', 'Where on the screen the clock sits.', 'clock.position',
+        [['top-left', 'Top left'], ['top-center', 'Top'], ['top-right', 'Top right'], ['center', 'Centre'], ['bottom-right', 'Above the dock']]) +
+      choiceRow('Format', '13:00 or 1:00 PM.', 'clock.format', [['24', '24-hour'], ['12', '12-hour']]) +
+      choiceRow('Size', 'How big the clock is.', 'clock.size', [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large'], ['huge', 'Huge']]) +
+      toggleRow('Seconds', 'Seconds after the minutes.', 'clock.seconds') +
+      toggleRow('Date', 'The day and date under the time.', 'clock.date') +
+      toggleRow('Greeting', '“Good evening” and the like, by the time of day.', 'greeting');
+  }
+
+  function weatherSection() {
+    var w = cfg.weather;
+    return '<div class="sec">Weather</div>' + grp('Weather') +
+      toggleRow('Weather', w.place ? 'Today’s high and low for ' + esc(w.place) + ', under the clock.' : 'Today’s high and low, under the clock. Choose a city first.', 'weather.show') +
+      '<div class="row"><div class="main"><div class="title">City</div><div class="desc">' + (w.place ? 'Now: ' + esc(w.place) + '.' : 'None chosen yet.') + ' Only the city’s position is sent to Open-Meteo, never anything about you or the TV.</div>' +
+      '<form class="search" data-search="1"><input type="search" id="placeQ" value="' + esc(query) + '" placeholder="Town or city" autocomplete="off" maxlength="80">' +
+      '<button type="submit">Search</button></form>' +
+      (placeNote ? '<div class="desc" role="status" style="margin-top:10px">' + esc(placeNote) + '</div>' : '') +
+      (places && places.length ? '<div class="results">' + places.map(function (p, i) { return '<button type="button" data-place="' + i + '">' + esc(p.label) + '</button>'; }).join('') + '</div>' : '') +
+      '</div></div>' +
+      choiceRow('Units', 'Celsius or Fahrenheit.', 'weather.units', [['c', '°C'], ['f', '°F']]) +
+      '<div class="note">Weather data by <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo.com</a>, free and with no account.</div>';
+  }
+
+  function moreSection() {
+    return '<div class="sec">More</div>' + grp('In Glasshouse') +
+      '<div class="note">Some of what the old Glasshouse Dock did is Glasshouse’s own now, in its <a href="/">dashboard</a>:<br>' +
+      '<b>Turning on into Home:</b> Home, Open Home at power-on.<br>' +
+      '<b>Which apps and inputs show:</b> Home, Rows and tiles. Hidden ones are left out here too.<br>' +
+      '<b>Apps LG keeps loaded:</b> Apps, Apps kept ready in the background.<br>' +
+      '<b>LG’s background services:</b> Apps, Turn off background services.</div>' +
+      grp('About') +
+      row('Glasshouse Dock', 'A Glasshouse custom launcher, not part of Glasshouse itself. The same settings are on the TV: press Down on the dock, then Settings.',
+        '<span class="desc" style="margin:0">' + esc(version ? 'Version ' + version : '') + '</span>');
+  }
+
+  var RENDER = { dock: dockSection, look: lookSection, background: backgroundSection, clock: clockSection, weather: weatherSection, more: moreSection };
+  function draw() {
+    if (!cfg) return;
+    $('nav').innerHTML = SECTIONS.map(function (s) {
+      return '<button type="button" data-nav="' + s[0] + '"' + (s[0] === section ? ' class="on" aria-current="page"' : '') + '>' + s[1] + '</button>';
+    }).join('');
+    $('page').innerHTML = RENDER[section]();
+  }
+  function go(s) {
+    if (!RENDER[s]) s = 'dock';
+    section = s; editing = null;
+    if (location.hash !== '#' + s) history.replaceState(null, '', '#' + s);
+    draw();
+  }
+
+  /* ---- what each control does ---- */
+  function closest(el, attr) { while (el && el !== document) { if (el.getAttribute && el.getAttribute(attr) !== null) return el; el = el.parentNode; } return null; }
+  document.addEventListener('click', function (e) {
+    if (!cfg) return;
+    var b = closest(e.target, 'data-nav'); if (b) return go(b.getAttribute('data-nav'));
+    if ((b = closest(e.target, 'data-k'))) return save(setObj(b.getAttribute('data-k'), JSON.parse(b.getAttribute('data-v'))));
+    var list = dockEntries(), t, i;
+    if ((b = closest(e.target, 'data-move'))) {
+      i = +b.getAttribute('data-move'); var j = i + +b.getAttribute('data-d');
+      if (j < 0 || j >= list.length) return;
+      t = list[j]; list[j] = list[i]; list[i] = t; return save({ apps: list }, 'Moved');
+    }
+    if ((b = closest(e.target, 'data-edit'))) { var en = b.getAttribute('data-edit'); editing = editing === en ? null : en; return draw(); }
+    if ((b = closest(e.target, 'data-tile')) && editing) {
+      var tc = copy(cfg.tileColors), c = b.getAttribute('data-tile');
+      if (c) tc[editing] = c; else delete tc[editing];
       return save({ tileColors: tc });
     }
-    if (b.hasAttribute('data-accent')) return save({ accent: b.getAttribute('data-accent') });
-    if (b.hasAttribute('data-wall')) {
-      var type = b.getAttribute('data-wall'), w = cfg.wallpaper;
-      var val = type === 'gallery' ? (w.type === 'gallery' ? w.value : 'rotate') : type === 'color' ? '#080b12' : type === 'gradient' ? 'dusk' : '';
-      return save({ wallpaper: { type: type, value: val } });
+    if (closest(e.target, 'data-iconreset') && editing) { var ic = copy(cfg.icons); delete ic[editing]; return save({ icons: ic }, 'Icon put back'); }
+    if (closest(e.target, 'data-remove') && editing) {
+      list.splice(list.indexOf(editing), 1); var gone = editing; editing = null;
+      return save({ apps: list }, title(gone) + ' taken out');
     }
-    if (b.hasAttribute('data-gal')) return save({ wallpaper: { type: 'gallery', value: b.getAttribute('data-gal') } });
-    if (b.hasAttribute('data-galevery')) return save({ wallpaper: { every: +b.getAttribute('data-galevery') } });
-    if (b.hasAttribute('data-galcap')) return save({ wallpaper: { caption: b.getAttribute('data-galcap') === 'true' } });
-    if (b.hasAttribute('data-wcolor')) return save({ wallpaper: { type: 'color', value: b.getAttribute('data-wcolor') } });
-    if (b.hasAttribute('data-wgrad')) return save({ wallpaper: { type: 'gradient', value: b.getAttribute('data-wgrad') } });
-    if (b.id === 'findPlace') return findPlace();
-    if (b.hasAttribute('data-lat')) {
-      $('places').innerHTML = '';
-      return save({ weather: { show: true, place: b.getAttribute('data-name'), lat: +b.getAttribute('data-lat'), lon: +b.getAttribute('data-lon') } });
+    if ((b = closest(e.target, 'data-wall'))) {
+      var type = b.getAttribute('data-wall'), w = cfg.wallpaper;
+      if (type === w.type) return;
+      return save({ wallpaper: { type: type, value: type === 'gallery' ? 'rotate' : type === 'color' ? WALL_COLORS[0][0] : type === 'gradient' ? GRADIENTS[0][0] : '' } });
+    }
+    if ((b = closest(e.target, 'data-gal'))) return save({ wallpaper: { type: 'gallery', value: b.getAttribute('data-gal') } });
+    if ((b = closest(e.target, 'data-place'))) {
+      var p = places[+b.getAttribute('data-place')];
+      places = null; placeNote = ''; query = '';
+      return save({ weather: { show: true, place: p.name, lat: p.lat, lon: p.lon } }, 'Weather for ' + p.name);
     }
   });
-
-  /* the paintings that come with the dock */
-  var paintings = null;
-  function drawGallery() {
-    if (!paintings) {
-      var x = new XMLHttpRequest();
-      x.open('GET', 'gallery/gallery.json');
-      x.onload = function () { try { paintings = JSON.parse(x.responseText); } catch (e) { paintings = []; } drawGallery(); };
-      x.onerror = function () { paintings = []; drawGallery(); };
-      x.send();
-      return;
+  document.addEventListener('change', function (e) {
+    if (!cfg) return;
+    if (e.target.id === 'addSel' && e.target.value) { var l = dockEntries(); l.push(e.target.value); return save({ apps: l }, title(e.target.value) + ' added'); }
+    if (e.target.id === 'dim') return save({ dim: +e.target.value / 100 });
+  });
+  document.addEventListener('input', function (e) {
+    if (e.target.id === 'dim') $('dimOut').textContent = e.target.value + '%';
+    if (e.target.id === 'placeQ') query = e.target.value;
+  });
+  document.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!cfg) return;
+    if (e.target.getAttribute('data-iconform') && editing) {
+      var u = $('iconUrl').value.replace(/^\s+|\s+$/g, ''), ic = copy(cfg.icons);
+      if (u && !/^(\/|https:\/\/)[^"'<>\s\\]{1,300}$/.test(u)) return status('An icon needs an https:// address or a path on the TV', true);
+      if (u) ic[editing] = u; else delete ic[editing];
+      return save({ icons: ic }, u ? 'Icon saved' : 'Icon put back');
     }
-    var w = cfg.wallpaper, rot = w.value === 'rotate';
-    $('galMode').innerHTML = '<button data-gal="rotate" class="' + (rot ? 'on' : '') + '">A new one regularly</button>' +
-      '<button data-gal="' + esc(rot || !w.value ? (paintings[0] || {}).id || '' : w.value) + '" class="' + (rot ? '' : 'on') + '">Always the same</button>';
-    $('galEveryRow').style.display = rot ? '' : 'none';
-    $('galEvery').innerHTML = [[10, '10 minutes'], [30, '30 minutes'], [60, 'An hour']].map(function (p) {
-      return '<button data-galevery="' + p[0] + '" class="' + (w.every === p[0] ? 'on' : '') + '">' + p[1] + '</button>';
-    }).join('');
-    $('galCaption').innerHTML = '<button data-galcap="true" class="' + (w.caption !== false ? 'on' : '') + '">Show</button><button data-galcap="false" class="' + (w.caption === false ? 'on' : '') + '">Hide</button>';
-    $('galGrid').innerHTML = rot ? '' : paintings.map(function (p) {
-      return '<button data-gal="' + esc(p.id) + '" class="' + (w.value === p.id ? 'on' : '') + '" title="' + esc(p.title + ', ' + p.artist) + '"><img src="gallery/thumbs/' + encodeURIComponent(p.id) + '" alt=""></button>';
-    }).join('');
-    refocus();
-  }
-  function findPlace() {
-    var q = $('place').value.replace(/^\s+|\s+$/g, '');
+    if (e.target.getAttribute('data-search')) findPlace($('placeQ').value);
+  });
+
+  function findPlace(q) {
+    q = String(q || '').replace(/^\s+|\s+$/g, ''); query = q;
     if (!q) return;
+    placeNote = 'Searching…'; places = null; draw();
     var x = new XMLHttpRequest();
-    x.open('GET', 'https://geocoding-api.open-meteo.com/v1/search?count=5&name=' + encodeURIComponent(q));
+    x.open('GET', 'https://geocoding-api.open-meteo.com/v1/search?count=6&name=' + encodeURIComponent(q));
+    x.timeout = 10000;
     x.onload = function () {
-      var r = []; try { r = JSON.parse(x.responseText).results || []; } catch (e) {}
-      $('places').innerHTML = r.length ? r.map(function (p) {
-        var name = p.name + (p.admin1 ? ', ' + p.admin1 : '') + (p.country ? ', ' + p.country : '');
-        return '<button class="btn" data-lat="' + p.latitude + '" data-lon="' + p.longitude + '" data-name="' + esc(p.name) + '">' + esc(name) + '</button>';
-      }).join('') : '<span style="opacity:.6">No city found</span>';
-      refocus();
+      var res = []; try { res = JSON.parse(x.responseText).results || []; } catch (e) {}
+      places = res.map(function (p) { return { name: p.name, lat: p.latitude, lon: p.longitude,
+        label: p.name + (p.admin1 ? ', ' + p.admin1 : '') + (p.country ? ', ' + p.country : '') }; });
+      placeNote = places.length ? 'Choose one:' : 'No city by that name.';
+      draw();
     };
-    x.onerror = function () { $('places').innerHTML = '<span style="opacity:.6">Open-Meteo did not answer</span>'; };
+    x.onerror = x.ontimeout = function () { placeNote = 'Open-Meteo did not answer.'; draw(); };
     x.send();
   }
-  $('place').addEventListener('keydown', function (e) { if (e.keyCode === 13) { e.preventDefault(); findPlace(); } });
 
-  /* ---- the remote: arrows move to the nearest control that way, OK presses it, Back leaves ---- */
-  var current = null;
-  function controls() { return Array.prototype.filter.call(document.querySelectorAll('button,input'), function (el) { return el.offsetParent !== null; }); }
-  function refocus() {
-    if (!tv) return;
-    var c = controls();
-    if (!current || c.indexOf(current) < 0) {
-      var same = current && c.filter(function (el) {
-        return el.getAttribute('data-i') === current.getAttribute('data-i') && el.getAttribute('data-act') === current.getAttribute('data-act') &&
-          el.getAttribute('data-k') === current.getAttribute('data-k') && el.getAttribute('data-val') === current.getAttribute('data-val');
-      })[0];
-      setCurrent(same || c[0]);
-    } else setCurrent(current);
+  function getJSON(url, cb) {
+    var x = new XMLHttpRequest();
+    x.open('GET', url); x.timeout = 8000;
+    x.onload = function () { var r = null; try { r = JSON.parse(x.responseText); } catch (e) {} cb(x.status === 200 ? r : null); };
+    x.onerror = x.ontimeout = function () { cb(null); };
+    x.send();
   }
-  function setCurrent(el) {
-    if (current) current.classList.remove('focus');
-    current = el;
-    if (!el) return;
-    el.classList.add('focus');
-    if (el.tagName === 'INPUT') el.focus(); else if (document.activeElement && document.activeElement.tagName === 'INPUT') document.activeElement.blur();
-    /* the page scrolls, not body: keep the focused control clear of the screen's edges */
-    var r = el.getBoundingClientRect();
-    if (r.top < 80 || r.bottom > innerHeight - 80) {
-      var page = document.scrollingElement || document.documentElement;
-      page.scrollTop += r.top + r.height / 2 - innerHeight / 2;
-    }
-  }
-  function nearest(dir) {
-    if (!current) return controls()[0];
-    var a = current.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2, best = null, bestD = 1e9;
-    controls().forEach(function (el) {
-      if (el === current) return;
-      var b = el.getBoundingClientRect(), bx = b.left + b.width / 2, by = b.top + b.height / 2, dx = bx - ax, dy = by - ay;
-      var ok = dir === 'left' ? dx < -4 && Math.abs(dy) < a.height : dir === 'right' ? dx > 4 && Math.abs(dy) < a.height : dir === 'up' ? dy < -4 : dy > 4;
-      if (!ok) return;
-      var d = dir === 'left' || dir === 'right' ? Math.abs(dx) + Math.abs(dy) * 4 : Math.abs(dy) * 2 + Math.abs(dx);
-      if (d < bestD) { bestD = d; best = el; }
-    });
-    return best;
-  }
-  function leave() { try { if (window.parent !== window && window.parent.DockLauncher) window.parent.DockLauncher.closeSettings(); } catch (e) {} }
-  document.addEventListener('keydown', function (e) {
-    if (!tv) return;
-    var k = e.keyCode, typing = document.activeElement && document.activeElement.tagName === 'INPUT';
-    var dir = k === 37 ? 'left' : k === 39 ? 'right' : k === 38 ? 'up' : k === 40 ? 'down' : null;
-    if (dir && !(typing && (dir === 'left' || dir === 'right'))) { var n = nearest(dir); if (n) setCurrent(n); e.preventDefault(); return; }
-    if (k === 13 && current && current.tagName === 'BUTTON') { current.click(); e.preventDefault(); return; }
-    if (k === 461 || k === 27) { e.preventDefault(); leave(); }
-  });
-  /* the Magic Remote's pointer */
-  document.addEventListener('mouseover', function (e) { var b = closestButton(e.target); if (tv && b) setCurrent(b); });
 
-  var host = location.host || '<tv address>:8080';
-  Array.prototype.forEach.call(document.querySelectorAll('.dash'), function (el) { el.textContent = 'http://' + host + '/'; });
-  $('phone').textContent = tv ? 'Easier on a phone: open http://' + host + '/home/launcher/settings.html on the same Wi-Fi. Back returns to the dock.'
-    : 'Changes show on the TV within a few seconds.';
-
+  window.addEventListener('hashchange', function () { go(location.hash.slice(1)); });
+  section = RENDER[location.hash.slice(1)] ? location.hash.slice(1) : 'dock';
+  getJSON('appinfo.json', function (a) { if (a && a.version) { version = a.version; draw(); } });
+  getJSON('gallery/gallery.json', function (g) { paintings = Array.isArray(g) ? g : []; draw(); });
   D.catalogue(function (err, c) {
     if (!err && c) cat = c;
     D.load(function (err2, c2) {
-      if (err2) { loadFailed = true; status('Glasshouse is not answering', true); }
+      if (err2) { loadFailed = true; status('Glasshouse is not answering', true); $('lead').textContent = 'Glasshouse did not answer, so nothing here can be saved. Reload to try again.'; }
       cfg = c2;
       draw();
     });

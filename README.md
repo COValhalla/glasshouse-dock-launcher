@@ -21,7 +21,8 @@ It is a rebuild of [Glasshouse Dock](https://github.com/SikeXML/glasshouse-dock)
 - **Clock:** 12 or 24 hour, with date, seconds and a greeting.
 - **Weather:** from [Open-Meteo](https://open-meteo.com), free, with no account or key.
 - **Getting around:** Down for Settings, All apps and LG Home; Back for recent apps. The Magic Remote's pointer works too.
-- **Settings:** on the TV (Down, then Settings) or on a phone at `http://<tv-ip>:8080/home/launcher/settings.html`. Changes show on the TV within a few seconds.
+- **Settings:** on the TV (Down, then Settings) or on a phone at `http://<tv-ip>:8080/home/launcher/settings.html`, which the TV also offers as a QR code. Changes show on the TV within a few seconds.
+- **Looks like Glasshouse:** both settings pages follow Glasshouse's own design. On the TV they are laid out like its TV dashboard: sections along the top, rows of a setting and its value, and an explainer on the right. On a phone they look like its web dashboard, including its light theme. They use the fonts Glasshouse serves from the TV.
 
 ## Requirements
 
@@ -75,12 +76,13 @@ Where the old dock's features went:
 ## Development
 
 ```
-launcher/index.html      the dock: Glasshouse adds /assets/home-kit.js to it
-launcher/settings.html   settings: in a frame over the dock on the TV, on its own on a phone
-launcher/dock-data.js    settings defaults and checks, storage, the app list
-launcher/gallery/        the paintings at 1080p, thumbnails, CREDITS.md
-build.sh                 builds dist/glasshouse-dock-launcher.zip
-dev/mock_server.py       a stand-in for Glasshouse, for a browser
+launcher/index.html        the dock: Glasshouse adds /assets/home-kit.js to it
+launcher/settings-tv.html  settings on the TV, in a frame over the dock
+launcher/settings.html     settings on a phone or computer
+launcher/dock-data.js      settings defaults and checks, storage, the app list
+launcher/gallery/          the paintings at 1080p, thumbnails, CREDITS.md
+build.sh                   builds dist/glasshouse-dock-launcher.zip
+dev/mock_server.py         a stand-in for Glasshouse, for a browser
 ```
 
 The pages are ES5 with a feature check for flex `gap`, like the original dock.
@@ -91,7 +93,7 @@ The pages are ES5 with a feature check for flex `gap`, like the original dock.
 python3 dev/mock_server.py --tv <tv-ip>
 ```
 
-Open `http://localhost:8765/home/launcher/` at 1920 × 1080. The stand-in reads the TV's app list, icons and `home-kit.js` with GET requests and never writes to the TV. App opens are printed in the terminal, and settings are kept in `dev/store.json`. Without `--tv` it uses a small built-in app list, and then needs `--kit` pointing at a Glasshouse checkout's `server/assets/home-kit.js`. To act as if an app were in front, open `http://localhost:8765/api/dev/cover?covered=1`, and `=0` to undo.
+Open `http://localhost:8765/home/launcher/` at 1920 × 1080, or `/home/launcher/settings.html` at a phone's width. The stand-in reads the TV's app list, icons and `home-kit.js` with GET requests and never writes to the TV. App opens are printed in the terminal, and settings are kept in `dev/store.json`. Without `--tv` it uses a small built-in app list, and then needs `--kit` pointing at a Glasshouse checkout's `server/assets/home-kit.js`. To act as if an app were in front, open `http://localhost:8765/api/dev/cover?covered=1`, and `=0` to undo.
 
 ### Glasshouse routes used beyond the launcher API
 
@@ -101,11 +103,13 @@ These are routes the original dock already used. Glasshouse may change them betw
 - `/api/home/wallpaper`: the **Glasshouse** background. If it moves, a gradient is shown.
 - `GET /api/home/store`: picks up settings changed on a phone while the dock is open, because the kit reads storage only once per page load. If it moves, the kit's copy is used.
 - `/api/home/store` and `/api/home/catalogue`, from `settings.html` on a phone, which has no kit. These are the same routes the kit itself calls.
+- `/assets/fonts/` (Outfit and Manrope) and `/assets/qr.js`, Glasshouse's own fonts and QR encoder, for the settings pages. If they move, the pages use a plain font and the TV page shows no QR code.
+- `/api/caps`: the TV's address on the network, for the TV page's QR code. If it moves, no code is shown. Glasshouse's access key, which the same route gives, is never put in the code.
 
 ## Credits and licence
 
 - Adapted from [Glasshouse Dock](https://github.com/SikeXML/glasshouse-dock) by SikeXML (MIT).
-- Built for [Glasshouse](https://github.com/rorygallagher2024/glasshouse) by rorygallagher2024. Not part of or endorsed by Glasshouse or Glasshouse Dock.
+- Built for [Glasshouse](https://github.com/rorygallagher2024/glasshouse) by rorygallagher2024. The settings pages follow the look of Glasshouse's TV and web dashboards (MIT). Not part of or endorsed by Glasshouse or Glasshouse Dock.
 - Weather by [Open-Meteo](https://open-meteo.com) (CC BY 4.0).
 - The paintings are public-domain works; each one, with its source, is listed in [launcher/gallery/CREDITS.md](launcher/gallery/CREDITS.md).
 - LG and webOS are trademarks of LG Electronics; app names and icons belong to their owners.
