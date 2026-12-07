@@ -8,8 +8,7 @@
   ],
   "row2": [
    "dock:settings",
-   "dock:allapps",
-   "dock:lghome"
+   "dock:allapps"
   ],
   "style": "tiles",
   "tileColors": {},
@@ -42,6 +41,11 @@
    "units": "c"
   },
   "greeting": false,
-  "hint": true
+  "hint": true,
+  "quiet": {
+   "on": false,
+   "after": 5,
+   "shift": true
+  }
  }
 }

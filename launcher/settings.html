@@ -59,6 +59,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 button[disabled]{opacity:.28;cursor:not-allowed}
 button[disabled]:hover{color:var(--w80);border-color:var(--edge)}
 button.bad{color:var(--red);border-color:var(--red)}
+/* a link or file picker that looks like a button */
+.btnlink{font:500 12px 'Manrope',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--w80);border:1px solid var(--edge);border-radius:var(--r-sm);
+  height:32px;padding:0 12px;display:inline-flex;align-items:center;white-space:nowrap;text-decoration:none;cursor:pointer;transition:color .16s ease,border-color .16s ease}
+.btnlink:hover{color:var(--w100);border-color:var(--w70)}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 /* a switch: ON is green with a lit dot, OFF an empty ring */
 .pill{min-width:116px;gap:8px}
@@ -177,7 +181,8 @@ input::placeholder{color:var(--w60)}
   var WALL_COLORS = [['#080b12', 'Night'], ['#14213d', 'Navy'], ['#1b4332', 'Forest'], ['#3c1642', 'Plum'], ['#5c2018', 'Brick'], ['#2b2d42', 'Slate']];
   var GRADIENTS = [['dusk', 'Dusk'], ['aurora', 'Aurora'], ['sunset', 'Sunset']];
   var SYSTEM = /^(com\.webos\.|com\.lge\.|org\.webosbrew\.|com\.tvweb\.|com\.palm\.)/;
-  var SECTIONS = [['dock', 'Dock'], ['look', 'Look'], ['background', 'Background'], ['clock', 'Clock'], ['weather', 'Weather'], ['more', 'More']];
+  var SECTIONS = [['dock', 'Dock'], ['look', 'Look'], ['background', 'Background'], ['clock', 'Clock & weather'], ['quiet', 'Quiet'], ['glasshouse', 'Glasshouse'], ['about', 'About']];
+  var OLD = { weather: 'clock', more: 'glasshouse' };   /* addresses from before 1.2 */
   var section = 'dock', editing = null, query = '', places = null, placeNote = '';
 
   /* ---- settings ---- */
@@ -210,7 +215,7 @@ input::placeholder{color:var(--w60)}
     var k = kindOf(e), id = idOf(e), x;
     if (k === 'app') { x = byId(cat.apps, id); return x ? x.title : id; }
     if (k === 'dev') { x = byId(cat.inputs, id); return x ? x.title : id; }
-    return { settings: 'Settings', allapps: 'All apps', lghome: 'LG Home' }[id] || id;
+    return { settings: 'Settings', allapps: 'All apps' }[id] || id;
   }
   function icon(e) {
     var k = kindOf(e), id = idOf(e);
@@ -251,6 +256,11 @@ input::placeholder{color:var(--w60)}
   }
   function choiceRow(t, d, key, opts) { return row(t, d, seg(key, opts), opts.length > 2); }
   function toggleRow(t, d, key) { return row(t, d, pill(key)).replace('<div class="row">', '<div class="row tight">'); }
+  function resetRow(name) {
+    return grp('Start again') + row('Reset this section', name === 'dock' ? 'Back to the first six apps, with their own colours and icons.' :
+      name === 'clock' ? 'Back to how it came. The weather’s city is kept.' : 'Back to how it came. Other sections stay as they are.',
+      '<button type="button" class="bad" data-reset="' + name + '">Reset</button>');
+  }
 
   /* ---- sections ---- */
   function dockSection() {
@@ -284,7 +294,8 @@ input::placeholder{color:var(--w60)}
       (apps.length ? '<optgroup label="Apps">' + apps.map(function (a) { return '<option value="app:' + esc(a.id) + '">' + esc(a.title) + '</option>'; }).join('') + '</optgroup>' : '') +
       (ins.length ? '<optgroup label="Inputs">' + ins.map(function (d) { return '<option value="dev:' + esc(d.id) + '">' + esc(d.title) + '</option>'; }).join('') + '</optgroup>' : '') +
       '</select>');
-    return h;
+    h += '<div class="note"><b>On the TV:</b> hold OK on a tile to move it or take it out, or on an app in All apps to add it to the dock.</div>';
+    return h + resetRow('dock');
   }
   function colorName(c) { for (var i = 0; i < TILE_COLORS.length; i++) if (TILE_COLORS[i][0] === c) return TILE_COLORS[i][1]; return c; }
 
@@ -298,7 +309,7 @@ input::placeholder{color:var(--w60)}
       choiceRow('Names under the icons', 'Each app’s name under its tile.', 'labels', [[true, 'Always'], ['focus', 'When selected'], [false, 'Never']]) +
       grp('Around the dock') +
       row('Highlight colour', 'The ring around the selected tile.', sw('accent', ACCENTS), true) +
-      toggleRow('“More” hint', 'A small reminder under the dock that Down opens Settings, All apps and LG Home.', 'hint');
+      toggleRow('“More” hint', 'A small reminder under the dock that Down opens Settings and All apps.', 'hint') + resetRow('look');
   }
 
   function backgroundSection() {
@@ -328,11 +339,11 @@ input::placeholder{color:var(--w60)}
     var pct = Math.round(cfg.dim * 100);
     h += grp('Over the picture') + row('Darken', 'Dims the picture so the clock and tiles stand out. 0% leaves it as it is.',
       '<label class="fader"><input type="range" id="dim" min="0" max="70" step="5" value="' + pct + '" aria-label="Darken"><output id="dimOut">' + pct + '%</output></label>', true);
-    return h;
+    return h + resetRow('background');
   }
 
   function clockSection() {
-    return '<div class="sec">Clock</div>' + grp('Clock') +
+    return '<div class="sec">Clock &amp; weather</div>' + grp('Clock') +
       toggleRow('Clock', 'The time over the picture.', 'clock.show') +
       choiceRow('Where', 'Where on the screen the clock sits.', 'clock.position',
         [['top-left', 'Top left'], ['top-center', 'Top'], ['top-right', 'Top right'], ['center', 'Centre'], ['bottom-right', 'Above the dock']]) +
@@ -340,12 +351,12 @@ input::placeholder{color:var(--w60)}
       choiceRow('Size', 'How big the clock is.', 'clock.size', [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large'], ['huge', 'Huge']]) +
       toggleRow('Seconds', 'Seconds after the minutes.', 'clock.seconds') +
       toggleRow('Date', 'The day and date under the time.', 'clock.date') +
-      toggleRow('Greeting', '“Good evening” and the like, by the time of day.', 'greeting');
+      toggleRow('Greeting', '“Good evening” and the like, by the time of day.', 'greeting') + weatherSection() + resetRow('clock');
   }
 
   function weatherSection() {
     var w = cfg.weather;
-    return '<div class="sec">Weather</div>' + grp('Weather') +
+    return grp('Weather') +
       toggleRow('Weather', w.place ? 'Today’s high and low for ' + esc(w.place) + ', under the clock.' : 'Today’s high and low, under the clock. Choose a city first.', 'weather.show') +
       '<div class="row"><div class="main"><div class="title">City</div><div class="desc">' + (w.place ? 'Now: ' + esc(w.place) + '.' : 'None chosen yet.') + ' Only the city’s position is sent to Open-Meteo, never anything about you or the TV.</div>' +
       '<form class="search" data-search="1"><input type="search" id="placeQ" value="' + esc(query) + '" placeholder="Town or city" autocomplete="off" maxlength="80">' +
@@ -357,19 +368,39 @@ input::placeholder{color:var(--w60)}
       '<div class="note">Weather data by <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo.com</a>, free and with no account.</div>';
   }
 
-  function moreSection() {
-    return '<div class="sec">More</div>' + grp('In Glasshouse') +
-      '<div class="note">Some of what the old Glasshouse Dock did is Glasshouse’s own now, in its <a href="/">dashboard</a>:<br>' +
-      '<b>Turning on into Home:</b> Home, Open Home at power-on.<br>' +
-      '<b>Which apps and inputs show:</b> Home, Rows and tiles. Hidden ones are left out here too.<br>' +
-      '<b>Apps LG keeps loaded:</b> Apps, Apps kept ready in the background.<br>' +
-      '<b>LG’s background services:</b> Apps, Turn off background services.</div>' +
+  function quietSection() {
+    return '<div class="sec">Quiet</div>' + grp('Quiet mode') +
+      toggleRow('Quiet mode', 'After a pause on the Home screen, the dock steps aside and the picture dims, leaving the clock. Any button brings it back; that first press does nothing else.', 'quiet.on') +
+      choiceRow('After', 'How long the Home screen waits, with no button pressed, before it goes quiet.', 'quiet.after', [[2, '2 min'], [5, '5 min'], [10, '10 min'], [30, '30 min']]) +
+      toggleRow('Move the clock a little', 'While quiet, the clock and date shift a few pixels each minute, so nothing stays in one place on an OLED screen.', 'quiet.shift') +
+      '<div class="note">Quiet mode only starts on the Home screen: never over an app, in All apps or in settings.</div>' + resetRow('quiet');
+  }
+
+  function glasshouseSection() {
+    return '<div class="sec">Glasshouse</div>' +
+      row('Glasshouse dashboard', 'Every Glasshouse setting: Home, apps, picture, privacy and the rest. On the TV: the dock’s settings, Glasshouse, Open Glasshouse.',
+        '<a class="btnlink" href="/">Open the dashboard</a>') +
+      grp('Set in Glasshouse') +
+      row('Turning on into Home', 'Home, Open Home at power-on.', '<a class="btnlink" href="/#home">Home tab</a>') +
+      row('Which apps and inputs show', 'Home, Rows and tiles. Hidden ones are left out here too.', '<a class="btnlink" href="/#home">Home tab</a>') +
+      row('Apps LG keeps loaded', 'Apps, Apps kept ready in the background.', '<a class="btnlink" href="/#apps">Apps tab</a>') +
+      row('LG’s background services', 'Apps, Turn off background services.', '<a class="btnlink" href="/#apps">Apps tab</a>') +
+      grp('LG Home') +
+      row('Getting to LG Home', 'Hold the remote’s Home button to open LG’s own Home. A short press always comes back to the dock.', '');
+  }
+
+  function aboutSection() {
+    return '<div class="sec">About</div>' + grp('Your settings') +
+      row('Save a copy', 'Your dock, look, background and the rest in one small file, to keep or to set up another TV the same way.',
+        '<button type="button" data-export="1">Download</button>') +
+      row('Load a copy', 'Replaces every setting here with the ones in the file.',
+        '<label class="btnlink" for="importFile">Choose file</label><input type="file" id="importFile" accept=".json,application/json" hidden>') +
       grp('About') +
       row('Glasshouse Dock', 'A Glasshouse custom launcher, not part of Glasshouse itself. The same settings are on the TV: press Down on the dock, then Settings.',
         '<span class="desc" style="margin:0">' + esc(version ? 'Version ' + version : '') + '</span>');
   }
 
-  var RENDER = { dock: dockSection, look: lookSection, background: backgroundSection, clock: clockSection, weather: weatherSection, more: moreSection };
+  var RENDER = { dock: dockSection, look: lookSection, background: backgroundSection, clock: clockSection, quiet: quietSection, glasshouse: glasshouseSection, about: aboutSection };
   function draw() {
     if (!cfg) return;
     $('nav').innerHTML = SECTIONS.map(function (s) {
@@ -378,6 +409,7 @@ input::placeholder{color:var(--w60)}
     $('page').innerHTML = RENDER[section]();
   }
   function go(s) {
+    s = OLD[s] || s;
     if (!RENDER[s]) s = 'dock';
     section = s; editing = null;
     if (location.hash !== '#' + s) history.replaceState(null, '', '#' + s);
@@ -407,6 +439,18 @@ input::placeholder{color:var(--w60)}
       list.splice(list.indexOf(editing), 1); var gone = editing; editing = null;
       return save({ apps: list }, title(gone) + ' taken out');
     }
+    if ((b = closest(e.target, 'data-reset'))) {
+      var name = b.getAttribute('data-reset');
+      if (!window.confirm('Reset this section to how it came?')) return;
+      editing = null;
+      return save(D.resetSection(cfg, name), 'Reset');
+    }
+    if (closest(e.target, 'data-export')) {
+      var blob = new Blob([JSON.stringify({ dock: cfg, from: 'Glasshouse Dock ' + version }, null, 1)], { type: 'application/json' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'glasshouse-dock-settings.json';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      return status('Saved a copy');
+    }
     if ((b = closest(e.target, 'data-wall'))) {
       var type = b.getAttribute('data-wall'), w = cfg.wallpaper;
       if (type === w.type) return;
@@ -423,6 +467,17 @@ input::placeholder{color:var(--w60)}
     if (!cfg) return;
     if (e.target.id === 'addSel' && e.target.value) { var l = dockEntries(); l.push(e.target.value); return save({ apps: l }, title(e.target.value) + ' added'); }
     if (e.target.id === 'dim') return save({ dim: +e.target.value / 100 });
+    if (e.target.id === 'importFile' && e.target.files && e.target.files[0]) {
+      var fr = new FileReader();
+      fr.onload = function () {
+        var v = null; try { v = JSON.parse(fr.result); } catch (x) {}
+        v = v && typeof v === 'object' ? (v.dock && typeof v.dock === 'object' ? v.dock : v) : null;
+        if (!v || !(v.apps || v.style || v.wallpaper)) return status('That file is not a copy of dock settings', true);
+        if (!window.confirm('Replace every dock setting with the ones in this file?')) return;
+        save(D.clean(v), 'Settings loaded');
+      };
+      fr.readAsText(e.target.files[0]);
+    }
   });
   document.addEventListener('input', function (e) {
     if (e.target.id === 'dim') $('dimOut').textContent = e.target.value + '%';
@@ -467,7 +522,8 @@ input::placeholder{color:var(--w60)}
   }
 
   window.addEventListener('hashchange', function () { go(location.hash.slice(1)); });
-  section = RENDER[location.hash.slice(1)] ? location.hash.slice(1) : 'dock';
+  section = OLD[location.hash.slice(1)] || location.hash.slice(1);
+  if (!RENDER[section]) section = 'dock';
   getJSON('appinfo.json', function (a) { if (a && a.version) { version = a.version; draw(); } });
   getJSON('gallery/gallery.json', function (g) { paintings = Array.isArray(g) ? g : []; draw(); });
   D.catalogue(function (err, c) {

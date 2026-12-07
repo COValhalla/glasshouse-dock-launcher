@@ -17,7 +17,7 @@
 
   var DEFAULTS = {
     apps: [],                 // "app:<id>" or "dev:<id>", up to 8; empty = the first six apps
-    row2: ['dock:settings', 'dock:allapps', 'dock:lghome'],
+    row2: ['dock:settings', 'dock:allapps'],   // LG Home left the Down row in 1.2: a long press of Home opens it
     style: 'tiles',           // tiles | glass | liquid | clear
     tileColors: {},           // entry -> "#rrggbb" (tiles style)
     icons: {},                // entry -> "/path" on the TV or an https:// address
@@ -31,7 +31,18 @@
     clock: { show: true, position: 'top-right', format: '24', seconds: false, date: true, size: 'medium' },
     weather: { show: false, place: '', lat: null, lon: null, units: 'c' },
     greeting: false,
-    hint: true
+    hint: true,
+    quiet: { on: false, after: 5, shift: true }   // hide the dock and dim after a pause; shift: move the clock a little (OLED)
+  };
+
+  /* What each settings section owns, for "Reset this section". The weather's
+     city is kept: it took typing to choose. */
+  var SECTIONS = {
+    dock: ['apps', 'tileColors', 'icons'],
+    look: ['style', 'size', 'position', 'bar', 'labels', 'accent', 'hint'],
+    background: ['wallpaper', 'dim'],
+    clock: ['clock', 'greeting', 'weather'],
+    quiet: ['quiet']
   };
 
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
@@ -60,7 +71,7 @@
   function clean(c) {
     var o = merge(DEFAULTS, c || {});
     o.apps = entries(o.apps, 8);
-    o.row2 = entries(o.row2, 6);
+    o.row2 = entries(o.row2, 6).filter(function (e) { return e !== 'dock:lghome'; });
     o.style = oneOf(o.style, ['tiles', 'glass', 'liquid', 'clear'], 'tiles');
     var tc = {};
     Object.keys(o.tileColors || {}).forEach(function (k) { if (ENTRY.test(k) && HEX.test(o.tileColors[k])) tc[k] = o.tileColors[k]; });
@@ -96,6 +107,8 @@
       lon: w2.lon === null || w2.lon === '' || w2.lon === undefined ? null : num(w2.lon, -180, 180, null),
       units: oneOf(w2.units, ['c', 'f'], 'c')
     };
+    var q = o.quiet || {};
+    o.quiet = { on: !!q.on, after: [2, 5, 10, 30].indexOf(Number(q.after)) >= 0 ? Number(q.after) : 5, shift: q.shift !== false };
     return o;
   }
 
@@ -156,9 +169,28 @@
     });
   }
 
+  /* config with one section put back to the defaults */
+  function resetSection(c, name) {
+    var out = clone(c), keys = SECTIONS[name] || [];
+    keys.forEach(function (k) { out[k] = clone(DEFAULTS[k]); });
+    if (name === 'clock' && c.weather) { out.weather.place = c.weather.place; out.weather.lat = c.weather.lat; out.weather.lon = c.weather.lon; }
+    return clean(out);
+  }
+
+  /* Glasshouse's own TV app in the app list, to open from settings: its id is
+     not part of the launcher API, so it is found by its name. */
+  function glasshouseApp(apps) {
+    for (var i = 0; i < (apps || []).length; i++) if (/^glasshouse$/i.test(apps[i].title || '')) return apps[i];
+    for (i = 0; i < (apps || []).length; i++) if (/glasshouse/i.test(apps[i].id) || /^com\.tvweb\./.test(apps[i].id)) return apps[i];
+    return null;
+  }
+
   var DockData = {
     DEFAULTS: DEFAULTS,
+    SECTIONS: SECTIONS,
     clean: clean,
+    resetSection: resetSection,
+    glasshouseApp: glasshouseApp,
     merge: merge,
     kit: kit,
 

@@ -33,8 +33,10 @@ FAKE_CATALOGUE = {
     'ok': True,
     'apps': [{'id': 'youtube.leanback.v4', 'title': 'YouTube', 'icon': None},
              {'id': 'tv.stremioorigin.app', 'title': 'Stremio', 'icon': None},
-             {'id': 'com.crunchyroll.webos', 'title': 'Crunchyroll', 'icon': None}],
-    'devices': [{'id': 'hdmi1', 'name': 'HDMI 1', 'port': 1}],
+             {'id': 'com.crunchyroll.webos', 'title': 'Crunchyroll', 'icon': None},
+             {'id': 'com.tvweb.app', 'title': 'Glasshouse', 'icon': None}],   # a stand-in id: found by its name
+    'devices': [{'id': 'hdmi1', 'name': 'HDMI 1', 'port': 1},
+                {'id': 'hdmi2', 'name': 'HDMI 2', 'port': 2, 'unused': True}],   # nothing connected
     'layout': {}, 'order': {}
 }
 state = {'covered': False, 'opens': []}
