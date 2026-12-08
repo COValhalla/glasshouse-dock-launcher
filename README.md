@@ -28,7 +28,7 @@ A **Look** decides how the Home screen looks: the tile style, size and position,
 
 | Look | What it is | Collection |
 |---|---|---|
-| **Gallery** | The Apple TV feel and the starting Look: a new painting every half hour, colour tiles along the bottom, the clock in the corner. | Paintings |
+| **Gallery** | The Apple TV feel and the starting Look: a new painting every half hour, colour tiles along the bottom with the selected app's name under it, the clock in the corner. | Paintings |
 | **Frame** | The TV as a picture frame, hung with Hiroshige's prints. Small glass icons and a small clock. After a minute the dock steps aside and leaves the print bright, with its title, until you press a button. | Hiroshige |
 | **Clock** | A big clock, the date and a greeting in the middle of NASA's photographs of space, darkened, with plain icons below. Calm at night, and quiet mode dims it further for OLED. | Space |
 | **Glass** | Floating, monochrome icons in the middle of the screen, over Glasshouse's background for the time of day. With your own pictures uploaded to Glasshouse, it shows those. | Botanical, if you switch to pictures |
@@ -107,7 +107,7 @@ You need an LG webOS TV rooted with the [Homebrew Channel](https://github.com/we
 4. Press Home on the remote. The dock opens in the Gallery Look.
 5. Switch **Install app from a URL or file** off again if you don't otherwise need it.
 
-**To update,** upload a newer zip the same way. Your settings stay. Settings from an earlier version open as Gallery, shown as **Yours** wherever they differ from it, so nothing you set is lost.
+**To update,** upload a newer zip the same way. Your settings stay. Settings from an earlier version open as Gallery, shown as **Yours** wherever they differ from it, so nothing you set is lost. A Look you never changed moves to that Look as it is in the new version.
 
 **To undo,** choose **Glasshouse Home** or **LG Home** under **Choose your launcher**. The dock stays uploaded for later, and **Remove** deletes it.
 

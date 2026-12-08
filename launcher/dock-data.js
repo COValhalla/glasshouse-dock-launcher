@@ -23,8 +23,8 @@
     tileColors: {},           // entry -> "#rrggbb" (tiles style)
     icons: {},                // entry -> "/path" on the TV or an https:// address
     size: 'medium',           // small | medium | large
-    bar: true,                // frosted bar behind the dock
-    labels: false,            // true | 'focus' | false
+    bar: false,               // frosted bar behind the dock
+    labels: 'focus',          // true | 'focus' | false
     accent: '#ffffff',
     position: 'bottom',       // bottom | middle
     wallpaper: { type: 'gallery', collection: 'paintings', value: 'rotate', every: 30, caption: true },  // gallery | glasshouse | color | gradient; collection: COLLECTIONS below
@@ -65,7 +65,7 @@
   var LOOKS = [
     { id: 'gallery', name: 'Gallery',
       blurb: 'The Apple TV feel: a painting, a new one every half hour, with a row of colour tiles along the bottom and the clock in the corner.',
-      set: { style: 'tiles', size: 'medium', position: 'bottom', bar: true, labels: false, accent: '#ffffff', hint: true,
+      set: { style: 'tiles', size: 'medium', position: 'bottom', bar: false, labels: 'focus', accent: '#ffffff', hint: true,
         wallpaper: { type: 'gallery', collection: 'paintings', value: 'rotate', every: 30, caption: true }, dim: 0.15,
         clock: { position: 'top-right', size: 'medium', seconds: false, date: true }, greeting: false,
         quiet: { on: false, after: 5, shift: true, art: false } } },
@@ -95,6 +95,26 @@
         quiet: { on: false, after: 5, shift: true, art: false } } }
   ];
   var LOOK_IDS = LOOKS.map(function (l) { return l.id; });
+
+  /* The Looks as 1.3 had them. Settings saved before REV that still match
+     their Look as it came are moved to the Look as it is now; changed ones
+     are kept, and show as Yours. Without this, an owner who never touched
+     Gallery would find it "changed" when the Look itself was. */
+  var REV = 2;
+  var PREVIOUS = {
+    gallery: { style: 'tiles', size: 'medium', position: 'bottom', bar: true, labels: false, accent: '#ffffff', hint: true,
+      wallpaper: { type: 'gallery', value: 'rotate', every: 30, caption: true }, dim: 0.15,
+      clock: { position: 'top-right', size: 'medium', seconds: false, date: true }, greeting: false,
+      quiet: { on: false, after: 5, shift: true, art: false } },
+    frame: { style: 'glass', size: 'small', position: 'bottom', bar: false, labels: 'focus', accent: '#ffffff', hint: false,
+      wallpaper: { type: 'gallery', value: 'rotate', every: 60, caption: true }, dim: 0,
+      clock: { position: 'top-right', size: 'small', seconds: false, date: false }, greeting: false,
+      quiet: { on: true, after: 1, shift: true, art: true } },
+    clock: { style: 'clear', size: 'small', position: 'bottom', bar: false, labels: 'focus', accent: '#ffffff', hint: false,
+      wallpaper: { type: 'gradient', value: 'dusk', every: 30, caption: false }, dim: 0,
+      clock: { position: 'center', size: 'huge', seconds: false, date: true }, greeting: true,
+      quiet: { on: true, after: 5, shift: true, art: false } }
+  };
   function lookOf(id) { for (var i = 0; i < LOOKS.length; i++) if (LOOKS[i].id === id) return LOOKS[i]; return LOOKS[0]; }
 
   /* What each settings section owns, for "Reset this section". The weather's
@@ -179,6 +199,9 @@
     };
     var q = o.quiet || {};
     o.quiet = { on: !!q.on, after: [1, 2, 5, 10, 30].indexOf(Number(q.after)) >= 0 ? Number(q.after) : 5, shift: q.shift !== false, art: !!q.art };
+    o.rev = REV;
+    var saved = c && typeof c === 'object' && Object.keys(c).length > 0;
+    if (saved && !(Number(c.rev) >= REV) && PREVIOUS[o.look] && same(PREVIOUS[o.look], o)) return applyLook(o, o.look);
     return o;
   }
 

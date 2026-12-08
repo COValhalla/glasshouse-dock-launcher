@@ -15,8 +15,8 @@
   "tileColors": {},
   "icons": {},
   "size": "medium",
-  "bar": true,
-  "labels": false,
+  "bar": false,
+  "labels": "focus",
   "accent": "#ffffff",
   "position": "bottom",
   "wallpaper": {
@@ -47,6 +47,7 @@
    "on": false,
    "after": 5,
    "shift": true
-  }
+  },
+  "rev": 2
  }
 }
