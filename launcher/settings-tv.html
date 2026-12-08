@@ -174,7 +174,7 @@ body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:an
     var k = kindOf(e), id = idOf(e), x;
     if (k === 'app') { x = byId(cat.apps, id); return x ? x.title : id; }
     if (k === 'dev') { x = byId(cat.inputs, id); return x ? x.title : id; }
-    return { settings: 'Settings', allapps: 'All apps', lghome: 'LG Home' }[id] || id;
+    return { settings: 'Settings', allapps: 'All apps' }[id] || id;
   }
   function icon(e) {
     var k = kindOf(e), id = idOf(e);
@@ -226,7 +226,9 @@ body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:an
     if (list.length >= 8) r.push({ label: 'The dock is full', value: '8 of 8', hint: 'The dock holds eight. Take one out to add another.' });
     else r.push({ label: 'Add an app or input', value: (8 - list.length) + ' free', opens: true,
       hint: 'Any app or HDMI input that Glasshouse shows. The dock holds eight.', press: 'Press OK to choose', act: function () { open(addView()); } });
-    return r;
+    r.push(head('Shortcut'));
+    r.push({ label: 'Hold OK on a tile', value: 'Move or take out', hint: 'On the dock, hold OK on a tile to move it or take it out without coming here. In All apps, hold OK on an app to add it to the dock.' });
+    return r.concat(resetRows('dock'));
   }
 
   function entryView(e) {
@@ -282,7 +284,7 @@ body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:an
       choice('Names under the icons', 'labels', [[true, 'Always'], ['focus', 'When selected'], [false, 'Never']], 'Each app’s name under its tile.'),
       head('Around the dock'),
       choice('Highlight colour', 'accent', ACCENTS, 'The ring around the selected tile.', true),
-      toggle('“More” hint', 'hint', 'A small reminder under the dock that Down opens Settings, All apps and LG Home.')];
+      toggle('“More” hint', 'hint', 'A small reminder under the dock that Down opens Settings and All apps.')].concat(resetRows('look'));
   }
 
   function bgRows() {
@@ -318,13 +320,14 @@ body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:an
       value: (adj ? Math.round(adjusting.v * 100) : pct) + '%' + (adj ? bar(adjusting.v / 0.7) : ''),
       hint: 'Dims the picture so the clock and tiles stand out. 0% leaves it as it is.',
       press: adj ? 'Left and Right to change, OK when done' : 'Press OK to change' });
-    return r;
+    return r.concat(resetRows('background'));
   }
   function bar(f) { f = Math.max(0, Math.min(1, f)); return '<span class="bar"><i style="width:' + (f * 100) + '%"></i><b style="left:' + (f * 100) + '%"></b></span>'; }
 
   function gridView() { return { title: 'Paintings', grid: true, sel: Math.max(0, paintings.indexOf(painting(cfg.wallpaper.value))) }; }
 
-  function clockRows() {
+  function clockRows() { return clockOnly().concat(weatherRows(), resetRows('clock')); }
+  function clockOnly() {
     return [head('Clock'),
       toggle('Clock', 'clock.show', 'The time over the picture.'),
       choice('Where', 'clock.position', [['top-left', 'Top left'], ['top-center', 'Top'], ['top-right', 'Top right'], ['center', 'Centre'], ['bottom-right', 'Above the dock']], 'Where on the screen the clock sits.'),
@@ -349,7 +352,7 @@ body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:an
   function cityView() {
     places = null; placeNote = '';
     return { title: 'City', sel: 2, rows: function () {
-      var r = [back('Weather'), head('Search'), { label: 'City', input: true, hint: 'Type a city with the remote, then press OK to search.', press: 'Press OK to search' }];
+      var r = [back('Clock & weather'), head('Search'), { label: 'City', input: true, hint: 'Type a city with the remote, then press OK to search.', press: 'Press OK to search' }];
       if (placeNote) r.push({ label: placeNote });
       if (places && places.length) {
         r.push(head('Choose one'));
@@ -380,22 +383,55 @@ body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:an
     x.send();
   }
 
-  function moreRows() {
+  function quietRows() {
+    var q = cfg.quiet;
+    return [head('Quiet mode'),
+      toggle('Quiet mode', 'quiet.on', 'After a pause on the Home screen, the dock steps aside and the picture dims, leaving the clock. Any button brings it back; that first press does nothing else.'),
+      choice('After', 'quiet.after', [[2, '2 minutes'], [5, '5 minutes'], [10, '10 minutes'], [30, '30 minutes']], 'How long the Home screen waits, with no button pressed, before it goes quiet.'),
+      toggle('Move the clock a little', 'quiet.shift', 'While quiet, the clock and date shift a few pixels each minute, so nothing stays in one place on an OLED screen.'),
+      head('Good to know'),
+      { label: 'Only on the Home screen', value: q.on ? 'After ' + q.after + ' min' : 'Off', hint: 'Quiet mode never starts over an app, in All apps or in these settings.' }].concat(resetRows('quiet'));
+  }
+
+  function glasshouseRows() {
+    var gh = D.glasshouseApp(cat.apps), k = D.kit(), r = [head('Glasshouse')];
+    if (gh && k) r.push({ label: 'Open Glasshouse', value: 'On the TV', hint: 'Glasshouse’s own settings on the TV: Home, apps, picture, privacy and the rest. Press Home to come back to the dock.',
+      press: 'Press OK to open', act: function () { k.open('app', gh.id, function (err) { if (err) flash('Could not open Glasshouse', true); }); } });
+    r.push({ label: 'Glasshouse dashboard', value: 'Scan the code', qr: dashUrl(),
+      hint: 'Every Glasshouse setting in a phone’s or computer’s browser, on the same Wi-Fi.' + (dashUrl() ? '' : ' The TV’s address is not known yet.') });
+    r.push(head('Set in Glasshouse'),
+      { label: 'Turning on into Home', value: 'Home tab', qr: dashUrl(), hint: 'In Glasshouse: Home, Open Home at power-on.' },
+      { label: 'Which apps and inputs show', value: 'Home tab', qr: dashUrl(), hint: 'In Glasshouse: Home, Rows and tiles. Hidden ones are left out here too.' },
+      { label: 'Apps LG keeps loaded', value: 'Apps tab', qr: dashUrl(), hint: 'In Glasshouse: Apps, Apps kept ready in the background.' },
+      { label: 'LG’s background services', value: 'Apps tab', qr: dashUrl(), hint: 'In Glasshouse: Apps, Turn off background services.' },
+      head('LG Home'),
+      { label: 'Getting to LG Home', value: 'Hold Home', hint: 'Hold the remote’s Home button to open LG’s own Home. A short press always comes back to the dock.' });
+    return r;
+  }
+
+  function aboutRows() {
     return [head('On a phone'),
       { label: 'These settings on a phone', value: 'Scan the code', qr: phoneUrl(),
-        hint: 'The same settings in a phone’s browser, on the same Wi-Fi. Easier for typing, and for your own icons.' },
-      head('In Glasshouse'),
-      { label: 'Turning on into Home', value: 'Home tab', qr: dashUrl(), hint: 'In the Glasshouse dashboard: Home, Open Home at power-on.' },
-      { label: 'Which apps and inputs show', value: 'Home tab', qr: dashUrl(), hint: 'In the Glasshouse dashboard: Home, Rows and tiles. Hidden ones are left out here too.' },
-      { label: 'Apps LG keeps loaded', value: 'Apps tab', qr: dashUrl(), hint: 'In the Glasshouse dashboard: Apps, Apps kept ready in the background.' },
-      { label: 'LG’s background services', value: 'Apps tab', qr: dashUrl(), hint: 'In the Glasshouse dashboard: Apps, Turn off background services.' },
+        hint: 'The same settings in a phone’s browser, on the same Wi-Fi. Easier for typing, your own icons, and saving a copy of your settings.' },
       head('About'),
       { label: 'Glasshouse Dock', value: esc(version ? 'Version ' + version : ''), hint: 'A Glasshouse custom launcher. Not part of Glasshouse itself.' }];
   }
 
+  /* the last rows of a section: put it back as it came, with a second OK to be sure */
+  var armed = '';
+  function resetRows(name) {
+    var on = armed === name;
+    return [head('Start again'), { label: 'Reset this section', value: on ? 'Press OK again' : '', cls: on ? 'on' : '',
+      hint: name === 'dock' ? 'Back to the first six apps, with their own colours and icons.' : name === 'clock' ? 'Back to how it came. The weather’s city is kept.' : 'Back to how it came. Other sections stay as they are.',
+      press: on ? 'Press OK again to reset' : 'Press OK, then OK again', act: function () {
+        if (armed !== name) { armed = name; return render(); }
+        armed = ''; save(D.resetSection(cfg, name), 'Reset');
+      } }];
+  }
+
   var TABS = [
     { label: 'Dock', rows: dockRows }, { label: 'Look', rows: lookRows }, { label: 'Background', rows: bgRows },
-    { label: 'Clock', rows: clockRows }, { label: 'Weather', rows: weatherRows }, { label: 'More', rows: moreRows }];
+    { label: 'Clock & weather', rows: clockRows }, { label: 'Quiet', rows: quietRows }, { label: 'Glasshouse', rows: glasshouseRows }, { label: 'About', rows: aboutRows }];
   var tab = 0, stack = [], rows = [], adjusting = null, scroll = 0;
   function view() { return stack.length ? stack[stack.length - 1] : TABS[tab]; }
   function open(v) { stack.push(v); v.sel = v.sel || 0; scroll = 0; render(); }
@@ -434,6 +470,7 @@ body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:an
   }
   function select(i) {
     var v = view(), els = $('rows').children;
+    if (armed && (i !== v.sel || stack.length)) { armed = ''; v.sel = i; return render(); }
     v.sel = i;
     for (var k = 0; k < els.length; k++) els[k].className = els[k].className.replace(/ sel\b/, '') + (k === i ? ' sel' : '');
     var r = rows[i], el = els[i];
@@ -524,7 +561,7 @@ body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:an
   function switchTab(d) {
     var t = tab + d;
     if (t < 0 || t >= TABS.length) return;
-    tab = t; stack = []; scroll = 0; TABS[tab].sel = 0; render();
+    tab = t; stack = []; scroll = 0; armed = ''; TABS[tab].sel = 0; render();
   }
 
   var flashT = null;
@@ -568,7 +605,7 @@ body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:an
   document.addEventListener('click', function (e) {
     if (!cfg) return;
     var t = closest(e.target, 'data-tab');
-    if (t) { tab = +t.getAttribute('data-tab'); stack = []; scroll = 0; adjusting = null; return render(); }
+    if (t) { tab = +t.getAttribute('data-tab'); stack = []; scroll = 0; adjusting = null; armed = ''; return render(); }
     if (closest(e.target, 'data-i') || closest(e.target, 'data-p')) ok();
   });
 
@@ -598,6 +635,9 @@ body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:an
       if (err2) { loadFailed = true; flash('Glasshouse is not answering', true); }
       cfg = c2;
       tick();
+      /* held OK on a tile, then "Colour, icon and more": straight to that tile */
+      var m = /^#entry=(.+)$/.exec(location.hash), e = m && decodeURIComponent(m[1]);
+      if (e && dockEntries().indexOf(e) >= 0) { tab = 0; stack = [entryView(e)]; stack[0].sel = 2; }
       render();
     });
   });
