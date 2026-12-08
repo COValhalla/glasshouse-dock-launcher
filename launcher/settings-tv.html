@@ -8,6 +8,8 @@
      of the same system: sections along the top (Left and Right), rows of a
      label and its value (Up and Down), what the selected row means on the right,
      OK to change it, Back to leave. A phone uses settings.html instead.
+     Except on More, the dock itself shows in a window on the right, drawn
+     live as each setting changes; the explainer sits under it.
      Every change is saved at once, through Glasshouse's launcher storage. ES5. -->
 <style>
 /* Glasshouse's TV look, after its dashboard.html: Manrope on true black, white
@@ -103,12 +105,28 @@ body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:an
 .more.on{opacity:1}
 #moreUp{top:0}
 #moreDown{bottom:0}
+/* The live preview: the dock (index.html) shrinks into this window, behind this
+   page, and the shadow is the black around it. Its place matches .peek #scene there. */
+#window{display:none;position:fixed;left:48vw;top:19vh;width:46vw;height:46vh;border-radius:1.1vh;z-index:0;pointer-events:none;
+  box-shadow:0 0 0 1px rgba(255,255,255,.16),0 0 0 200vmax #000}
+html.peek,html.peek body{background:transparent}
+.peek #window{display:block}
+.peek #stage{position:relative;z-index:1}
+.peek #list{-webkit-flex:0 0 36vw;flex:0 0 36vw}
+.peek #hint{position:fixed;left:48vw;top:68vh;width:46vw;bottom:4vh;margin:0;padding:0;border:0;overflow:hidden}
+.peek .h-title{font-size:2.8vh;margin-bottom:1vh}
+.peek .h-body{font-size:2vh;line-height:1.55}
+.peek .h-act{margin-top:1.6vh}
+.peek .h-peek{display:none}
+.peek .h-qr svg{width:12vh;height:12vh}
+.peek #grid .th{width:16vh;height:9vh}
 #flash{position:absolute;right:8vw;bottom:5vh;font-size:2.2vh;color:rgba(255,255,255,.85);opacity:0;transition:opacity .3s}
 #flash.on{opacity:1}
 #flash.bad{color:#ff6b6b}
 </style>
 </head>
 <body>
+<div id="window"></div>
 <div id="stage">
   <div id="top"><div id="clock"></div><div id="name">Glasshouse Dock</div></div>
   <div id="tabs"></div>
@@ -154,17 +172,44 @@ body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:an
   function get(k) { var o = cfg; k.split('.').forEach(function (p) { o = o == null ? o : o[p]; }); return o; }
   function setObj(k, v) { var parts = k.split('.'), out = {}, o = out; parts.forEach(function (p, i) { if (i === parts.length - 1) o[p] = v; else { o[p] = {}; o = o[p]; } }); return out; }
   function copy(o) { return JSON.parse(JSON.stringify(o)); }
-  function save(change, said) {
-    if (loadFailed) return flash('Not saved: Glasshouse did not answer. Reopen settings and try again.', true);
+  /* the settings with a change made, not yet saved */
+  function withChange(change) {
     var next = copy(cfg);
     Object.keys(change).forEach(function (k) {
       var v = change[k];
       if (!REPLACE[k] && v && typeof v === 'object' && !Array.isArray(v) && next[k] && typeof next[k] === 'object') next[k] = D.merge(next[k], v);
       else next[k] = v;
     });
-    cfg = D.clean(next);
+    return D.clean(next);
+  }
+  function save(change, said) {
+    if (loadFailed) return flash('Not saved: Glasshouse did not answer. Reopen settings and try again.', true);
+    cfg = withChange(change);
+    trying = false;
+    dockDo('show', cfg, true);
     render();
     D.save(cfg, function (err) { flash(err ? 'Could not save: ' + err.message : said || 'Saved', !!err); });
+  }
+
+  /* ---- the dock behind this page (index.html), when there is one ---- */
+  function dockDo(what, a, b) {
+    try { var L = window.parent !== window && window.parent.DockLauncher; if (L && L[what]) { L[what](a, b); return true; } } catch (e) {}
+    return false;
+  }
+  /* A Look or a picture under the highlight is shown on the dock before OK;
+     moving on, or Back, puts the saved settings back. */
+  var trying = false;
+  function tryOn(c) {
+    if (c) { trying = true; dockDo('show', c, false); }
+    else if (trying) { trying = false; dockDo('show', cfg, false); }
+  }
+  var peeking = false;
+  function setPeek(on) {
+    if (on === peeking) return;
+    if (on && !dockDo('peek', true)) return;   /* opened on its own: nothing to show */
+    if (!on) dockDo('peek', false);
+    peeking = on;
+    document.documentElement.className = on ? 'peek' : '';
   }
 
   function byId(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
@@ -285,19 +330,20 @@ body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:an
         hint: l.blurb + (on && changed ? ' You have changed some of it since: press OK to put it back as it came.' : '') +
           ' Your apps, the weather and the clock’s hours stay as they are.',
         press: on && !changed ? 'Using it now' : on ? 'Press OK to put it back' : 'Press OK to use ' + l.name,
+        tryIt: on ? null : function () { return D.applyLook(cfg, l.id); },
         act: function () { save(D.applyLook(cfg, l.id), l.name); } });
     });
     var w = cfg.wallpaper, types = [['gallery', 'Pictures'], ['glasshouse', 'Glasshouse'], ['color', 'Colour'], ['gradient', 'Gradient']];
     var ti = find(types, w.type), nt = types[(ti + 1) % types.length];
     r.push(head('Quick changes'),
       { label: 'Background', value: esc(types[ti][1]), peek: types.map(function (o) { return o[1]; }), cur: ti,
-        hint: 'What is behind the dock. The collection of pictures, the colour and the darkening are under Customise.',
-        press: 'Press OK for ' + nt[1], act: function () { save({ wallpaper: wallFor(nt[0]) }); } },
-      choice('Tile size', 'size', [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large']], 'How big the tiles are.'),
-      toggle('Quiet mode', 'quiet.on', 'After a pause on the Home screen, the dock steps aside. Any button brings it back.'),
+        hint: 'What is behind the dock. Which pictures, the colour and the darkening are under Customise.',
+        press: 'Press OK for ' + nt[1], act: function () { save({ wallpaper: wallFor(nt[0]) }); } });
+    if (w.type === 'gallery') r.push(collectionRow());
+    r.push(toggle('Quiet mode', 'quiet.on', 'After a pause on the Home screen, the dock steps aside. Any button brings it back.'),
       head('Everything else'),
       { label: 'Customise', opens: true, value: changed ? 'Changed' : '', press: 'Press OK to open', act: function () { open(customiseView()); },
-        hint: 'Every detail of the look: tile style, bar, names and highlight, the pictures and darkening, where the clock sits and how big, and quiet mode.' });
+        hint: 'Every detail of the look: tile style and size, bar, names and highlight, the pictures and darkening, where the clock sits and how big, and quiet mode.' });
     if (changed) r = r.concat(resetLook(cur));
     return r;
   }
@@ -339,13 +385,8 @@ body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:an
       hint: 'What is behind the dock: pictures from one of ' + D.COLLECTIONS.length + ' collections, Glasshouse’s own background, a plain colour or a gradient.',
       press: 'Press OK for ' + types[(ti + 1) % types.length][1], act: function () { save({ wallpaper: wallFor(nt) }); } }];
     if (w.type === 'gallery') {
-      var rot = w.value === 'rotate', p = painting(w.value), set = shelf();
-      var ci = Math.max(0, find(D.COLLECTIONS.map(function (c) { return [c.id]; }), w.collection)), coll = D.COLLECTIONS[ci];
-      var nc = D.COLLECTIONS[(ci + 1) % D.COLLECTIONS.length], ncFirst = D.pictures(paintings, nc.id)[0];
-      r.push({ label: 'Collection', value: esc(coll.name), peek: D.COLLECTIONS.map(function (c) { return c.name; }), cur: ci,
-        hint: coll.blurb + ' ' + set.length + ' pictures.', press: 'Press OK for ' + nc.name,
-        /* one picture stays one picture: the first of the next collection */
-        act: function () { save({ wallpaper: { collection: nc.id, value: rot || !ncFirst ? 'rotate' : ncFirst.id } }, nc.name); } });
+      var rot = w.value === 'rotate', p = painting(w.value), set = shelf(), coll = D.collectionOf(w.collection);
+      r.push(collectionRow());
       r.push({ label: 'Picture', value: rot ? 'A new one regularly' : 'Always the same', peek: ['A new one regularly', 'Always the same'], cur: rot ? 0 : 1,
         hint: rot ? 'The ' + set.length + ' pictures of ' + coll.name + ' take turns.' : 'The one picture you chose.',
         press: rot ? 'Press OK to keep to one' : 'Press OK to take turns',
@@ -369,6 +410,15 @@ body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:an
       hint: 'Dims the picture so the clock and tiles stand out. 0% leaves it as it is.',
       press: adj ? 'Left and Right to change, OK when done' : 'Press OK to change' });
     return r;
+  }
+  function collectionRow() {
+    var w = cfg.wallpaper, rot = w.value === 'rotate', set = shelf();
+    var ci = Math.max(0, find(D.COLLECTIONS.map(function (c) { return [c.id]; }), w.collection)), coll = D.COLLECTIONS[ci];
+    var nc = D.COLLECTIONS[(ci + 1) % D.COLLECTIONS.length], ncFirst = D.pictures(paintings, nc.id)[0];
+    return { label: 'Collection', value: esc(coll.name), peek: D.COLLECTIONS.map(function (c) { return c.name; }), cur: ci,
+      hint: coll.blurb + ' ' + set.length + ' pictures.', press: 'Press OK for ' + nc.name,
+      /* one picture stays one picture: the first of the next collection */
+      act: function () { save({ wallpaper: { collection: nc.id, value: rot || !ncFirst ? 'rotate' : ncFirst.id } }, nc.name); } };
   }
   function bar(f) { f = Math.max(0, Math.min(1, f)); return '<span class="bar"><i style="width:' + (f * 100) + '%"></i><b style="left:' + (f * 100) + '%"></b></span>'; }
 
@@ -474,7 +524,7 @@ body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:an
       } }];
   }
 
-  var TABS = [{ label: 'Look', rows: looksRows }, { label: 'Dock', rows: dockRows }, { label: 'Clock & weather', rows: clockRows }, { label: 'More', rows: moreRows }];
+  var TABS = [{ label: 'Look', rows: looksRows }, { label: 'Dock', rows: dockRows }, { label: 'Clock & weather', rows: clockRows }, { label: 'More', rows: moreRows, plain: true }];
   var DOCK_TAB = 1;
   var tab = 0, stack = [], rows = [], adjusting = null, scroll = 0;
   function view() { return stack.length ? stack[stack.length - 1] : TABS[tab]; }
@@ -487,6 +537,7 @@ body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:an
     $('tabs').innerHTML = TABS.map(function (t, i) {
       return '<span class="tab' + (i === tab ? ' on' : '') + '" data-tab="' + i + '" data-label="' + esc(t.label) + '">' + esc(t.label) + '</span>';
     }).join('');
+    setPeek(!TABS[tab].plain);
     var v = view();
     if (v.grid) return renderGrid(v);
     $('grid').innerHTML = ''; $('rows').style.display = '';
@@ -522,6 +573,7 @@ body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:an
     if (q) { if (r && r.input) q.focus(); else q.blur(); }
     if (el) follow(el.offsetTop, el.offsetHeight, $('rows'));
     hint(r);
+    tryOn(r && r.tryIt ? withChange(r.tryIt()) : null);
   }
   /* keep the selection clear of the list's edges, the way Glasshouse's rows move */
   function follow(top, h, box) {
@@ -566,6 +618,7 @@ body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:an
     follow(els[i].offsetTop, els[i].offsetHeight, $('grid'));
     var p = shelf()[i];
     hint({ label: p.title, hint: p.artist + '.', press: p.id === cfg.wallpaper.value ? 'Showing now. Back to return' : 'Press OK to use this picture', act: true });
+    tryOn(p.id === cfg.wallpaper.value ? null : withChange({ wallpaper: { type: 'gallery', value: p.id } }));
   }
   /* the thumbnail on the line above or below, nearest across */
   function gridStep(d) {
@@ -596,11 +649,13 @@ body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:an
     var a = adjusting;
     a.v = Math.max(a.min, Math.min(a.max, Math.round((a.v + d * a.step) * 100) / 100));
     render();
+    tryOn(withChange(setObj(a.key, a.v)));
   }
   function goBack() {
     if (adjusting) return ok();
-    if (stack.length) return close();
-    try { if (window.parent !== window && window.parent.DockLauncher) window.parent.DockLauncher.closeSettings(); } catch (e) {}
+    if (stack.length) { tryOn(null); return close(); }
+    tryOn(null);
+    dockDo('closeSettings');
   }
   function switchTab(d) {
     var t = tab + d;

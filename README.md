@@ -40,7 +40,7 @@ Every setting a Look makes can be changed on its own. Once you do, the Look show
 
 ## Make it yours
 
-On the TV, the **Look** tab has three quick changes (background, tile size and quiet mode) and **Customise ›** for everything else. On a phone, each of these has its own section.
+On the TV and on a phone, the **Look** tab has the quick changes (the background, which collection of pictures, and quiet mode) and **Customise** for everything else. The dock itself is shown beside the settings, or above them on a phone, and changes as you do.
 
 **Tiles.** Four styles, three sizes, at the bottom or in the middle, with or without a frosted bar behind them. Names under the icons always, only on the selected tile, or never, and a highlight colour of your choice. Colour tiles take each app's colour, or one you pick for it.
 
@@ -82,18 +82,18 @@ The Magic Remote's pointer works too.
 
 On the TV, press Down on the dock, then **Settings**. There are four tabs:
 
-- **Look:** the five Looks, the three quick changes, and **Customise** for every detail.
+- **Look:** the five Looks, the quick changes, and **Customise** for every detail.
 - **Dock:** the apps and inputs in the dock, in order, their icons and tile colours, and adding more.
 - **Clock & weather:** the clock on or off, 12 or 24 hours, the date, and the weather's city and units.
 - **More:** a QR code that opens these settings on your phone, the Glasshouse settings that matter to the dock, and About.
 
-Every setting is a row you change with the remote, and the panel on the right says what it does.
+Every setting is a row you change with the remote. On Look, Dock and Clock & weather, the dock itself sits on the right, drawn again with each change, and under it a note says what the selected row does. Moving the highlight onto a Look, or onto a picture in **Which picture**, shows it there before you press OK; move on or press Back and your own settings come back. **Darken** shows on the dock as you adjust it.
 
-![Dock settings on the TV: the Look tab with the five Looks, Gallery in use, and the quick changes below](docs/images/settings-tv.jpg)
+![Dock settings on the TV: the Look tab with the five Looks and the quick changes on the left, and the dock itself on the right, over the Great Wave](docs/images/settings-tv.jpg)
 
-On a phone, scan the QR code under **More**, or open `http://<tv-ip>:8080/home/launcher/settings.html`. It opens on Look, with a small drawing of each one, and has a section for each part of the dock. It follows your phone's light or dark theme, and can save your settings to a file and load them again, for a backup or a second TV.
+On a phone, scan the QR code under **More**, or open `http://<tv-ip>:8080/home/launcher/settings.html`. It has the same four tabs, with the dock itself pinned at the top, drawn again with every tap. **Customise** stays folded under the quick changes until you open it. It follows your phone's light or dark theme, and can save your settings to a file and load them again, for a backup or a second TV.
 
-![Dock settings on a phone: the Look section with a drawing of each Look, the Dock section, and the Background section](docs/images/settings-phone.jpg)
+![Dock settings on a phone: the Look tab under the dock's preview, the quick changes with the five collections, and the Dock tab](docs/images/settings-phone.jpg)
 
 Changes show on the TV within a few seconds.
 
@@ -149,13 +149,14 @@ ssh root@<tv-ip> 'curl -s -X POST -H "Content-Type: application/json" -d "{\"cho
 - **Weather:** today's temperature, high and low for a city you choose, in °C or °F.
 - **Quiet mode:** after 1, 2, 5, 10 or 30 minutes, the dock hides, the picture dims (or stays bright) and the clock drifts. The first press only wakes it.
 - **Getting around:** Left and Right wrap round; Down for Settings and All apps; Back for recent apps; hold OK for a tile's or app's menu; hold Home for LG Home; the Magic Remote's pointer.
-- **Settings:** on the TV with the remote (Look, Dock, Clock & weather, More), or on a phone (Look, Dock, Background, Clock & weather, Quiet, Glasshouse, About), both in Glasshouse's own design. The phone saves settings to a file and loads them again.
+- **Settings:** on the TV with the remote or on a phone, both with the same four tabs (Look, Dock, Clock & weather, More) in Glasshouse's own design, and the dock itself shown as it changes. The phone saves settings to a file and loads them again.
 
 ## Development
 
 ```
-launcher/index.html        the dock: Glasshouse adds /assets/home-kit.js to it
-launcher/settings-tv.html  settings on the TV, in a frame over the dock
+launcher/index.html        the dock: Glasshouse adds /assets/home-kit.js to it;
+                           ?preview=1 is the phone settings' live preview
+launcher/settings-tv.html  settings on the TV, in a frame over the dock, which shrinks beside them
 launcher/settings.html     settings on a phone or computer
 launcher/dock-data.js      the Looks, the collections, settings defaults and checks, storage, the app list
 launcher/gallery/          the pictures at 1080p, thumbnails, gallery.json, CREDITS.md
