@@ -1,217 +1,831 @@
 [
  {
   "id": "vincent-van-gogh-the-starry-night.jpg",
+  "collection": "paintings",
   "title": "The Starry Night",
   "artist": "Vincent van Gogh",
   "source": "https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg",
+  "licence": "Public domain",
   "width": 1920,
   "height": 1080
  },
  {
   "id": "vincent-van-gogh-wheatfield-with-crows.jpg",
+  "collection": "paintings",
   "title": "Wheatfield with Crows",
   "artist": "Vincent van Gogh",
   "source": "https://commons.wikimedia.org/wiki/File:Korenveld_met_kraaien_-_s0149V1962_-_Van_Gogh_Museum.jpg",
+  "licence": "Public domain",
   "width": 1920,
   "height": 1080
  },
  {
   "id": "vincent-van-gogh-starry-night-over-the-rhone.jpg",
+  "collection": "paintings",
   "title": "Starry Night Over the Rhone",
   "artist": "Vincent van Gogh",
   "source": "https://commons.wikimedia.org/wiki/File:Starry_Night_Over_the_Rhone.jpg",
+  "licence": "Public domain",
   "width": 1920,
   "height": 1080
  },
  {
   "id": "vincent-van-gogh-the-bedroom.jpg",
+  "collection": "paintings",
   "title": "The Bedroom",
   "artist": "Vincent van Gogh",
   "source": "https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_-_De_slaapkamer_-_Google_Art_Project.jpg",
+  "licence": "Public domain",
   "width": 1920,
   "height": 1080
  },
  {
   "id": "vincent-van-gogh-irises.jpg",
+  "collection": "paintings",
   "title": "Irises",
   "artist": "Vincent van Gogh",
   "source": "https://commons.wikimedia.org/wiki/File:Irises-Vincent_van_Gogh.jpg",
+  "licence": "Public domain",
   "width": 1920,
   "height": 1080
  },
  {
   "id": "vincent-van-gogh-the-harvest.jpg",
+  "collection": "paintings",
   "title": "The Harvest",
   "artist": "Vincent van Gogh",
   "source": "https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_-_De_oogst_-_Google_Art_Project.jpg",
+  "licence": "Public domain",
   "width": 1920,
   "height": 1080
  },
  {
   "id": "vincent-van-gogh-almond-blossom.jpg",
+  "collection": "paintings",
   "title": "Almond Blossom",
   "artist": "Vincent van Gogh",
   "source": "https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_-_Almond_Blossom_-_VGM_F671.jpg",
+  "licence": "Public domain",
   "width": 1920,
   "height": 1080
  },
  {
   "id": "ambrogio-lorenzetti-effects-of-good-government-in-the-city.jpg",
+  "collection": "paintings",
   "title": "Effects of Good Government in the City",
   "artist": "Ambrogio Lorenzetti",
   "source": "https://commons.wikimedia.org/wiki/File:Ambrogio_Lorenzetti_-_Effects_of_Good_Government_in_the_city_-_Google_Art_Project.jpg",
+  "licence": "Public domain",
   "width": 1920,
   "height": 1080
  },
  {
   "id": "simone-martini-guidoriccio-da-fogliano.jpg",
+  "collection": "paintings",
   "title": "Guidoriccio da Fogliano",
   "artist": "Simone Martini",
   "source": "https://commons.wikimedia.org/wiki/File:Simone_Martini_-_Guidoriccio_da_Fogliano_-_Google_Art_Project.jpg",
+  "licence": "Public domain",
   "width": 1920,
   "height": 1080
  },
  {
   "id": "unknown-bayeux-tapestry-scene-25.jpg",
+  "collection": "paintings",
   "title": "Bayeux Tapestry, scene 25",
   "artist": "Unknown",
   "source": "https://commons.wikimedia.org/wiki/File:Bayeux_Tapestry_Scene_25_%28cropped%29.png",
+  "licence": "Public domain",
   "width": 1920,
   "height": 1080
  },
  {
   "id": "unknown-bayeux-tapestry-scene-22.jpg",
+  "collection": "paintings",
   "title": "Bayeux Tapestry, scene 22",
   "artist": "Unknown",
   "source": "https://commons.wikimedia.org/wiki/File:Bayeux_Tapestry_Scene_22_%28cropped%29.png",
+  "licence": "Public domain",
   "width": 1920,
   "height": 1080
  },
  {
   "id": "giotto-lamentation.jpg",
+  "collection": "paintings",
   "title": "Lamentation",
   "artist": "Giotto",
   "source": "https://commons.wikimedia.org/wiki/File:Compianto_sul_Cristo_morto.jpg",
+  "licence": "Public domain",
   "width": 1920,
   "height": 1080
  },
  {
   "id": "leonardo-da-vinci-the-last-supper.jpg",
+  "collection": "paintings",
   "title": "The Last Supper",
   "artist": "Leonardo da Vinci",
   "source": "https://commons.wikimedia.org/wiki/File:The_Last_Supper_-_Leonardo_Da_Vinci_-_High_Resolution_32x16.jpg",
+  "licence": "Public domain",
   "width": 1920,
   "height": 1080
  },
  {
   "id": "pieter-bruegel-the-elder-hunters-in-the-snow.jpg",
+  "collection": "paintings",
   "title": "Hunters in the Snow",
   "artist": "Pieter Bruegel the Elder",
   "source": "https://commons.wikimedia.org/wiki/File:Pieter_Bruegel_the_Elder_-_Hunters_in_the_Snow_-_opt.jpg",
+  "licence": "Public domain",
   "width": 1920,
   "height": 1080
  },
  {
   "id": "pieter-bruegel-the-elder-the-tower-of-babel.jpg",
+  "collection": "paintings",
   "title": "The Tower of Babel",
   "artist": "Pieter Bruegel the Elder",
   "source": "https://commons.wikimedia.org/wiki/File:Pieter_Bruegel_the_Elder_-_The_Tower_of_Babel_%28Vienna%29_-_Google_Art_Project_-_edited.jpg",
+  "licence": "Public domain",
   "width": 1920,
   "height": 1080
  },
  {
   "id": "pieter-bruegel-the-elder-the-harvesters.jpg",
+  "collection": "paintings",
   "title": "The Harvesters",
   "artist": "Pieter Bruegel the Elder",
   "source": "https://commons.wikimedia.org/wiki/File:Pieter_Bruegel_the_Elder-_The_Harvesters_-_Google_Art_Project.jpg",
+  "licence": "Public domain",
   "width": 1920,
   "height": 1080
  },
  {
   "id": "pieter-bruegel-the-elder-the-peasant-wedding.jpg",
+  "collection": "paintings",
   "title": "The Peasant Wedding",
   "artist": "Pieter Bruegel the Elder",
   "source": "https://commons.wikimedia.org/wiki/File:Pieter_Bruegel_the_Elder_-_Peasant_Wedding_-_Google_Art_Project.jpg",
+  "licence": "Public domain",
   "width": 1920,
   "height": 1080
  },
  {
   "id": "th-ophile-steinlen-apotheosis-of-the-cats.jpg",
+  "collection": "paintings",
   "title": "Apotheosis of the Cats",
   "artist": "Théophile Steinlen",
   "source": "https://commons.wikimedia.org/wiki/File:Apoth%C3%A9ose_des_chats_-_Steinlen.jpg",
+  "licence": "Public domain",
   "width": 1920,
   "height": 1080
  },
  {
   "id": "utagawa-kuniyoshi-cats-of-the-tokaido.jpg",
+  "collection": "paintings",
   "title": "Cats of the Tokaido",
   "artist": "Utagawa Kuniyoshi",
   "source": "https://commons.wikimedia.org/wiki/File:Cats_suggested_as_the_fifty-three_stations_of_the_Tokaido.jpg",
+  "licence": "Public domain",
   "width": 1920,
   "height": 1080
  },
  {
   "id": "carl-kahler-my-wife-s-lovers.jpg",
+  "collection": "paintings",
   "title": "My Wife's Lovers",
   "artist": "Carl Kahler",
   "source": "https://commons.wikimedia.org/wiki/File:Carl_Kahler_-_My_Wife%27s_Lovers.jpg",
+  "licence": "Public domain",
   "width": 1920,
   "height": 1080
  },
  {
   "id": "julius-adam-cat-with-her-kittens.jpg",
+  "collection": "paintings",
   "title": "Cat with her Kittens",
   "artist": "Julius Adam",
   "source": "https://commons.wikimedia.org/wiki/File:Julius_Adam_-_Cat_with_her_Kittens.jpg",
+  "licence": "Public domain",
   "width": 1920,
   "height": 1080
  },
  {
   "id": "henriette-ronner-knip-making-music.jpg",
+  "collection": "paintings",
   "title": "Making Music",
   "artist": "Henriette Ronner-Knip",
   "source": "https://commons.wikimedia.org/wiki/File:Henriette_ronner-knip_making_music.jpg",
+  "licence": "Public domain",
   "width": 1920,
   "height": 1080
  },
  {
   "id": "louis-wain-the-bachelor-party.jpg",
+  "collection": "paintings",
   "title": "The Bachelor Party",
   "artist": "Louis Wain",
   "source": "https://commons.wikimedia.org/wiki/File:Louis_Wain_The_bachelor_party.jpg",
+  "licence": "Public domain",
   "width": 1920,
   "height": 1080
  },
  {
   "id": "edouard-manet-boating.jpg",
+  "collection": "paintings",
   "title": "Boating",
   "artist": "Edouard Manet",
   "source": "https://www.metmuseum.org/art/collection/search/436947",
+  "licence": "CC0",
   "width": 1920,
   "height": 1080
  },
  {
   "id": "jean-fran-ois-millet-haystacks-autumn.jpg",
+  "collection": "paintings",
   "title": "Haystacks: Autumn",
   "artist": "Jean-François Millet",
   "source": "https://www.metmuseum.org/art/collection/search/437097",
+  "licence": "CC0",
   "width": 1920,
   "height": 1080
  },
  {
   "id": "katsushika-hokusai-the-great-wave-off-kanagawa.jpg",
+  "collection": "paintings",
   "title": "The Great Wave off Kanagawa",
   "artist": "Katsushika Hokusai",
   "source": "https://www.metmuseum.org/art/collection/search/45434",
+  "licence": "CC0",
   "width": 1920,
   "height": 1080
  },
  {
   "id": "vincent-van-gogh-wheat-field-with-cypresses.jpg",
+  "collection": "paintings",
   "title": "Wheat Field with Cypresses",
   "artist": "Vincent van Gogh",
   "source": "https://www.metmuseum.org/art/collection/search/436535",
+  "licence": "CC0",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "nasa-earthrise.jpg",
+  "collection": "space",
+  "title": "Earthrise",
+  "artist": "NASA, Apollo 8",
+  "source": "https://commons.wikimedia.org/wiki/File:AS08-14-2383.jpg",
+  "licence": "Public domain",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "nasa-the-blue-marble.jpg",
+  "collection": "space",
+  "title": "The Blue Marble",
+  "artist": "NASA, Apollo 17",
+  "source": "https://commons.wikimedia.org/wiki/File:The_Earth_seen_from_Apollo_17.jpg",
+  "licence": "Public domain",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "nasa-buzz-aldrin-on-the-moon.jpg",
+  "collection": "space",
+  "title": "Buzz Aldrin on the Moon",
+  "artist": "NASA, Apollo 11",
+  "source": "https://commons.wikimedia.org/wiki/File:Aldrin_Apollo_11_original.jpg",
+  "licence": "Public domain",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "nasa-gene-cernan-on-the-moon.jpg",
+  "collection": "space",
+  "title": "Gene Cernan on the Moon",
+  "artist": "NASA, Apollo 17",
+  "source": "https://commons.wikimedia.org/wiki/File:Apollo_17_Cernan_on_moon.jpg",
+  "licence": "Public domain",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "nasa-pillars-of-creation.jpg",
+  "collection": "space",
+  "title": "Pillars of Creation",
+  "artist": "NASA, Hubble Space Telescope",
+  "source": "https://commons.wikimedia.org/wiki/File:Eagle_nebula_pillars.jpg",
+  "licence": "Public domain",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "nasa-saturn-at-equinox.jpg",
+  "collection": "space",
+  "title": "Saturn at Equinox",
+  "artist": "NASA, Cassini",
+  "source": "https://commons.wikimedia.org/wiki/File:Saturn_during_Equinox.jpg",
+  "licence": "Public domain",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "nasa-saturn-eclipse.jpg",
+  "collection": "space",
+  "title": "In Saturn’s Shadow",
+  "artist": "NASA, Cassini",
+  "source": "https://commons.wikimedia.org/wiki/File:Saturn_eclipse.jpg",
+  "licence": "Public domain",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "nasa-jupiter.jpg",
+  "collection": "space",
+  "title": "Jupiter",
+  "artist": "NASA, Cassini",
+  "source": "https://commons.wikimedia.org/wiki/File:Jupiter_by_Cassini-Huygens.jpg",
+  "licence": "Public domain",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "nasa-europa.jpg",
+  "collection": "space",
+  "title": "Europa",
+  "artist": "NASA, Galileo",
+  "source": "https://commons.wikimedia.org/wiki/File:PIA19048_realistic_color_Europa_mosaic_edited.jpg",
+  "licence": "Public domain",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "nasa-the-sun.jpg",
+  "collection": "space",
+  "title": "The Sun",
+  "artist": "NASA, Solar Dynamics Observatory",
+  "source": "https://commons.wikimedia.org/wiki/File:The_Sun_by_the_Atmospheric_Imaging_Assembly_of_NASA%27s_Solar_Dynamics_Observatory_-_20100819.jpg",
+  "licence": "Public domain",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "nasa-sunset-on-mars.jpg",
+  "collection": "space",
+  "title": "Sunset on Mars",
+  "artist": "NASA, Curiosity rover",
+  "source": "https://commons.wikimedia.org/wiki/File:Curiosity_gale_crater_sunset.tif",
+  "licence": "Public domain",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "nasa-earths-city-lights.jpg",
+  "collection": "space",
+  "title": "Earth’s City Lights",
+  "artist": "NASA and NOAA",
+  "source": "https://commons.wikimedia.org/wiki/File:Earth%27s_City_Lights_by_DMSP,_1994-1995_(large).jpg",
+  "licence": "Public domain",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "nasa-aurora-australis.jpg",
+  "collection": "space",
+  "title": "Aurora Australis",
+  "artist": "NASA, International Space Station",
+  "source": "https://commons.wikimedia.org/wiki/File:Aurora_Australis_From_ISS.JPG",
+  "licence": "Public domain",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "nasa-the-space-station.jpg",
+  "collection": "space",
+  "title": "The International Space Station",
+  "artist": "NASA, Space Shuttle Endeavour",
+  "source": "https://commons.wikimedia.org/wiki/File:STS-134_International_Space_Station_after_undocking.jpg",
+  "licence": "Public domain",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "wpa-grand-canyon.jpg",
+  "collection": "parks",
+  "title": "Grand Canyon National Park",
+  "artist": "Chester Don Powell",
+  "source": "https://www.loc.gov/item/2007676131/",
+  "licence": "Public domain",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "wpa-yellowstone.jpg",
+  "collection": "parks",
+  "title": "Yellowstone National Park",
+  "artist": "Chester Don Powell",
+  "source": "https://www.loc.gov/item/2007676133/",
+  "licence": "Public domain",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "wpa-zion.jpg",
+  "collection": "parks",
+  "title": "Zion National Park",
+  "artist": "Unknown",
+  "source": "https://www.loc.gov/item/2007676134/",
+  "licence": "Public domain",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "wpa-lassen-volcanic.jpg",
+  "collection": "parks",
+  "title": "Lassen Volcanic National Park",
+  "artist": "Chester Don Powell",
+  "source": "https://www.loc.gov/item/2007676132/",
+  "licence": "Public domain",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "wpa-fort-marion.jpg",
+  "collection": "parks",
+  "title": "Fort Marion National Monument",
+  "artist": "Chester Don Powell",
+  "source": "https://www.loc.gov/item/2007676130/",
+  "licence": "Public domain",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "wpa-see-america-national-parks.jpg",
+  "collection": "parks",
+  "title": "See America: Visit the National Parks",
+  "artist": "Harry Herzog",
+  "source": "https://www.loc.gov/item/98518589/",
+  "licence": "Public domain",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "wpa-the-national-parks-preserve-wild-life.jpg",
+  "collection": "parks",
+  "title": "The National Parks Preserve Wild Life",
+  "artist": "Unknown",
+  "source": "https://www.loc.gov/item/98518597/",
+  "licence": "Public domain",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "wpa-wild-life.jpg",
+  "collection": "parks",
+  "title": "Wild Life: The National Parks Preserve All Life",
+  "artist": "Frank S. Nicholson",
+  "source": "https://www.loc.gov/item/92522682/",
+  "licence": "Public domain",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "wpa-protect-your-parks.jpg",
+  "collection": "parks",
+  "title": "Protect Your Parks",
+  "artist": "Stanley Thomas Clough",
+  "source": "https://www.loc.gov/item/98517128/",
+  "licence": "Public domain",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "wpa-see-america-montana-rothstein.jpg",
+  "collection": "parks",
+  "title": "See America: Welcome to Montana",
+  "artist": "Jerome Henry Rothstein",
+  "source": "https://www.loc.gov/item/98518516/",
+  "licence": "Public domain",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "wpa-see-america-montana-weitzman.jpg",
+  "collection": "parks",
+  "title": "See America: Welcome to Montana",
+  "artist": "Martin Weitzman",
+  "source": "https://www.loc.gov/item/96503136/",
+  "licence": "Public domain",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "wpa-see-america-montana-halls.jpg",
+  "collection": "parks",
+  "title": "See America: Welcome to Montana",
+  "artist": "Richard Halls",
+  "source": "https://www.loc.gov/item/96503139/",
+  "licence": "Public domain",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "wpa-see-america-nicholson.jpg",
+  "collection": "parks",
+  "title": "See America",
+  "artist": "Frank S. Nicholson",
+  "source": "https://www.loc.gov/item/93505613/",
+  "licence": "Public domain",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "hiroshige-nihonbashi-morning.jpg",
+  "collection": "hiroshige",
+  "title": "Morning View of Nihonbashi",
+  "artist": "Utagawa Hiroshige",
+  "source": "https://www.metmuseum.org/art/collection/search/36922",
+  "licence": "CC0",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "hiroshige-hara-mount-fuji.jpg",
+  "collection": "hiroshige",
+  "title": "Hara: Mount Fuji in the Morning",
+  "artist": "Utagawa Hiroshige",
+  "source": "https://www.metmuseum.org/art/collection/search/36935",
+  "licence": "CC0",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "hiroshige-kanbara-evening-snow.jpg",
+  "collection": "hiroshige",
+  "title": "Evening Snow at Kanbara",
+  "artist": "Utagawa Hiroshige",
+  "source": "https://www.metmuseum.org/art/collection/search/56915",
+  "licence": "CC0",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "hiroshige-shono-sudden-shower.jpg",
+  "collection": "hiroshige",
+  "title": "Sudden Shower at Shōno",
+  "artist": "Utagawa Hiroshige",
+  "source": "https://www.metmuseum.org/art/collection/search/36521",
+  "licence": "CC0",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "hiroshige-tsuchiyama-spring-rain.jpg",
+  "collection": "hiroshige",
+  "title": "Spring Rain at Tsuchiyama",
+  "artist": "Utagawa Hiroshige",
+  "source": "https://www.metmuseum.org/art/collection/search/36971",
+  "licence": "CC0",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "hiroshige-kuwana-ferry.jpg",
+  "collection": "hiroshige",
+  "title": "Kuwana: The Seven-Ri Ferry",
+  "artist": "Utagawa Hiroshige",
+  "source": "https://www.metmuseum.org/art/collection/search/55587",
+  "licence": "CC0",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "hiroshige-seki-early-departure.jpg",
+  "collection": "hiroshige",
+  "title": "Seki: Early Departure",
+  "artist": "Utagawa Hiroshige",
+  "source": "https://www.metmuseum.org/art/collection/search/56910",
+  "licence": "CC0",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "hiroshige-nissaka.jpg",
+  "collection": "hiroshige",
+  "title": "Nissaka: Sayo no Nakayama",
+  "artist": "Utagawa Hiroshige",
+  "source": "https://www.metmuseum.org/art/collection/search/55993",
+  "licence": "CC0",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "hiroshige-fujikawa.jpg",
+  "collection": "hiroshige",
+  "title": "Fujikawa: Scene at the Border",
+  "artist": "Utagawa Hiroshige",
+  "source": "https://www.metmuseum.org/art/collection/search/56906",
+  "licence": "CC0",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "hiroshige-kyoto-sanjo-bridge.jpg",
+  "collection": "hiroshige",
+  "title": "Kyoto: The Great Bridge at Sanjō",
+  "artist": "Utagawa Hiroshige",
+  "source": "https://www.metmuseum.org/art/collection/search/36976",
+  "licence": "CC0",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "hiroshige-karasaki-night-rain.jpg",
+  "collection": "hiroshige",
+  "title": "Night Rain at Karasaki",
+  "artist": "Utagawa Hiroshige",
+  "source": "https://www.metmuseum.org/art/collection/search/36531",
+  "licence": "CC0",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "hiroshige-shin-ohashi-sudden-shower.jpg",
+  "collection": "hiroshige",
+  "title": "Sudden Shower over Shin-Ōhashi Bridge",
+  "artist": "Utagawa Hiroshige",
+  "source": "https://www.metmuseum.org/art/collection/search/55433",
+  "licence": "CC0",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "hiroshige-ryogoku-fireworks.jpg",
+  "collection": "hiroshige",
+  "title": "Fireworks at Ryōgoku Bridge",
+  "artist": "Utagawa Hiroshige",
+  "source": "https://www.metmuseum.org/art/collection/search/37093",
+  "licence": "CC0",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "hiroshige-maples-at-mama.jpg",
+  "collection": "hiroshige",
+  "title": "Maples at Mama",
+  "artist": "Utagawa Hiroshige",
+  "source": "https://www.metmuseum.org/art/collection/search/37096",
+  "licence": "CC0",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "hiroshige-plum-garden-kamata.jpg",
+  "collection": "hiroshige",
+  "title": "Plum Garden at Kamata",
+  "artist": "Utagawa Hiroshige",
+  "source": "https://www.metmuseum.org/art/collection/search/53681",
+  "licence": "CC0",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "redoute-cabbage-rose.jpg",
+  "collection": "botanical",
+  "title": "Cabbage Rose",
+  "artist": "Pierre-Joseph Redouté",
+  "source": "https://clevelandart.org/art/1959.14",
+  "licence": "CC0",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "redoute-pasture-rose.jpg",
+  "collection": "botanical",
+  "title": "Pasture Rose",
+  "artist": "Pierre-Joseph Redouté",
+  "source": "https://clevelandart.org/art/1959.15",
+  "licence": "CC0",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "redoute-provence-rose.jpg",
+  "collection": "botanical",
+  "title": "Provence or French Rose",
+  "artist": "Henri Joseph Redouté",
+  "source": "https://clevelandart.org/art/1943.139",
+  "licence": "CC0",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "redoute-moss-rose.jpg",
+  "collection": "botanical",
+  "title": "Moss Rose",
+  "artist": "Henri Joseph Redouté",
+  "source": "https://clevelandart.org/art/1943.141",
+  "licence": "CC0",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "redoute-rosa-damascena.jpg",
+  "collection": "botanical",
+  "title": "Rosa Damascena, subalba",
+  "artist": "Henri Joseph Redouté",
+  "source": "https://clevelandart.org/art/1965.291",
+  "licence": "CC0",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "redoute-scilla.jpg",
+  "collection": "botanical",
+  "title": "Scilla amaena",
+  "artist": "Pierre-Joseph Redouté",
+  "source": "https://clevelandart.org/art/1955.328",
+  "licence": "CC0",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "redoute-amaryllis.jpg",
+  "collection": "botanical",
+  "title": "Amaryllis",
+  "artist": "Henri Joseph Redouté",
+  "source": "https://clevelandart.org/art/1955.322",
+  "licence": "CC0",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "redoute-crocus.jpg",
+  "collection": "botanical",
+  "title": "Saffron Crocus",
+  "artist": "Henri Joseph Redouté",
+  "source": "https://clevelandart.org/art/1955.323",
+  "licence": "CC0",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "redoute-gold-banded-iris.jpg",
+  "collection": "botanical",
+  "title": "Gold-banded Iris",
+  "artist": "Henri Joseph Redouté",
+  "source": "https://clevelandart.org/art/1939.285",
+  "licence": "CC0",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "thornton-blue-egyptian-waterlily.jpg",
+  "collection": "botanical",
+  "title": "Blue Egyptian Waterlily",
+  "artist": "Robert John Thornton",
+  "source": "https://clevelandart.org/art/1950.166",
+  "licence": "CC0",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "thornton-blue-passion-flower.jpg",
+  "collection": "botanical",
+  "title": "The Blue Passion Flower",
+  "artist": "Robert John Thornton",
+  "source": "https://clevelandart.org/art/1952.442",
+  "licence": "CC0",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "thornton-pontic-rhododendron.jpg",
+  "collection": "botanical",
+  "title": "The Pontic Rhododendron",
+  "artist": "Robert John Thornton",
+  "source": "https://clevelandart.org/art/1951.276",
+  "licence": "CC0",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "ehret-magnolia.jpg",
+  "collection": "botanical",
+  "title": "Magnolia",
+  "artist": "Georg Dionysius Ehret",
+  "source": "https://clevelandart.org/art/1955.333",
+  "licence": "CC0",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "id": "merian-convolvulus-hawk-moth.jpg",
+  "collection": "botanical",
+  "title": "Convolvulus and Hawk Moth",
+  "artist": "Maria Sibylla Merian",
+  "source": "https://clevelandart.org/art/2019.9",
+  "licence": "CC0",
   "width": 1920,
   "height": 1080
  }

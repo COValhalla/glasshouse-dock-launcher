@@ -23,11 +23,11 @@
     tileColors: {},           // entry -> "#rrggbb" (tiles style)
     icons: {},                // entry -> "/path" on the TV or an https:// address
     size: 'medium',           // small | medium | large
-    bar: true,                // frosted bar behind the dock
-    labels: false,            // true | 'focus' | false
+    bar: false,               // frosted bar behind the dock
+    labels: 'focus',          // true | 'focus' | false
     accent: '#ffffff',
     position: 'bottom',       // bottom | middle
-    wallpaper: { type: 'gallery', value: 'rotate', every: 30, caption: true },  // gallery | glasshouse | color | gradient
+    wallpaper: { type: 'gallery', collection: 'paintings', value: 'rotate', every: 30, caption: true },  // gallery | glasshouse | color | gradient; collection: COLLECTIONS below
     dim: 0.15,
     clock: { show: true, position: 'top-right', format: '24', seconds: false, date: true, size: 'medium' },
     weather: { show: false, place: '', lat: null, lon: null, units: 'c' },
@@ -37,44 +37,84 @@
   };
 
   /*
+   * The gallery's collections. gallery/gallery.json lists every picture, each
+   * with the id of its collection; one saved before 1.4 has none and is a painting.
+   */
+  var COLLECTIONS = [
+    { id: 'paintings', name: 'Paintings', blurb: 'Old masters from Giotto to van Gogh, and a few cats.' },
+    { id: 'space', name: 'Space', blurb: 'NASA’s photographs: the Moon landings, the planets and the Sun.' },
+    { id: 'parks', name: 'National parks', blurb: 'Posters the WPA made for America’s national parks in the 1930s.' },
+    { id: 'hiroshige', name: 'Hiroshige', blurb: 'Hiroshige’s woodblock prints of the Tōkaidō road, of Edo and of Lake Biwa.' },
+    { id: 'botanical', name: 'Botanical', blurb: 'Flower plates: Redouté’s roses and lilies, and others of their time.' }
+  ];
+  var COLLECTION_IDS = COLLECTIONS.map(function (c) { return c.id; });
+  function collectionOf(id) { for (var i = 0; i < COLLECTIONS.length; i++) if (COLLECTIONS[i].id === id) return COLLECTIONS[i]; return COLLECTIONS[0]; }
+  /* the pictures of one collection, in gallery.json's order */
+  function pictures(list, id) {
+    return (list || []).filter(function (p) { return (p.collection || 'paintings') === id; });
+  }
+
+  /*
    * Looks: ready-made designs, each a set of the settings that decide how the
    * Home screen looks. Choosing one sets those and nothing else: the apps in
    * the dock, their colours and icons, the clock's 12/24 hours, whether it
    * shows, and the weather stay as they are. Gallery is the defaults.
+   * Each names a collection, which a Look with another background keeps for
+   * when the background is changed to pictures.
    */
   var LOOKS = [
     { id: 'gallery', name: 'Gallery',
       blurb: 'The Apple TV feel: a painting, a new one every half hour, with a row of colour tiles along the bottom and the clock in the corner.',
-      set: { style: 'tiles', size: 'medium', position: 'bottom', bar: true, labels: false, accent: '#ffffff', hint: true,
-        wallpaper: { type: 'gallery', value: 'rotate', every: 30, caption: true }, dim: 0.15,
+      set: { style: 'tiles', size: 'medium', position: 'bottom', bar: false, labels: 'focus', accent: '#ffffff', hint: true,
+        wallpaper: { type: 'gallery', collection: 'paintings', value: 'rotate', every: 30, caption: true }, dim: 0.15,
         clock: { position: 'top-right', size: 'medium', seconds: false, date: true }, greeting: false,
         quiet: { on: false, after: 5, shift: true, art: false } } },
     { id: 'frame', name: 'Frame',
-      blurb: 'The TV as a picture frame. Small glass icons, a small clock, and after a minute the dock steps aside and leaves the painting, bright and titled, until you press a button.',
+      blurb: 'The TV as a picture frame, hung with Hiroshige’s prints. Small glass icons, a small clock, and after a minute the dock steps aside and leaves the print, bright and titled, until you press a button.',
       set: { style: 'glass', size: 'small', position: 'bottom', bar: false, labels: 'focus', accent: '#ffffff', hint: false,
-        wallpaper: { type: 'gallery', value: 'rotate', every: 60, caption: true }, dim: 0,
+        wallpaper: { type: 'gallery', collection: 'hiroshige', value: 'rotate', every: 60, caption: true }, dim: 0,
         clock: { position: 'top-right', size: 'small', seconds: false, date: false }, greeting: false,
         quiet: { on: true, after: 1, shift: true, art: true } } },
     { id: 'clock', name: 'Clock',
-      blurb: 'A big clock and the date in the middle of a dark gradient, with a greeting and plain icons below. Calm at night and kind to OLED screens.',
+      blurb: 'A big clock and the date in the middle of NASA’s photographs of space, darkened, with a greeting and plain icons below. Calm at night, and quiet mode dims it further for OLED screens.',
       set: { style: 'clear', size: 'small', position: 'bottom', bar: false, labels: 'focus', accent: '#ffffff', hint: false,
-        wallpaper: { type: 'gradient', value: 'dusk', every: 30, caption: false }, dim: 0,
+        wallpaper: { type: 'gallery', collection: 'space', value: 'rotate', every: 60, caption: false }, dim: 0.45,
         clock: { position: 'center', size: 'huge', seconds: false, date: true }, greeting: true,
         quiet: { on: true, after: 5, shift: true, art: false } } },
     { id: 'glass', name: 'Glass',
       blurb: 'Floating, monochrome icons in the middle of the screen over Glasshouse’s background for the time of day, with the clock above.',
       set: { style: 'liquid', size: 'medium', position: 'middle', bar: false, labels: 'focus', accent: '#ffffff', hint: true,
-        wallpaper: { type: 'glasshouse', value: '', every: 30, caption: false }, dim: 0.2,
+        wallpaper: { type: 'glasshouse', collection: 'botanical', value: '', every: 30, caption: false }, dim: 0.2,
         clock: { position: 'top-center', size: 'large', seconds: false, date: true }, greeting: false,
         quiet: { on: false, after: 5, shift: true, art: false } } },
     { id: 'big', name: 'Big & simple',
       blurb: 'Large colour tiles with their names always shown, on a plain navy background with a large clock. Easy for guests and from across the room.',
       set: { style: 'tiles', size: 'large', position: 'bottom', bar: false, labels: true, accent: '#ffd54a', hint: true,
-        wallpaper: { type: 'color', value: '#14213d', every: 30, caption: false }, dim: 0,
+        wallpaper: { type: 'color', collection: 'parks', value: '#14213d', every: 30, caption: false }, dim: 0,
         clock: { position: 'top-right', size: 'large', seconds: false, date: true }, greeting: true,
         quiet: { on: false, after: 5, shift: true, art: false } } }
   ];
   var LOOK_IDS = LOOKS.map(function (l) { return l.id; });
+
+  /* The Looks as 1.3 had them. Settings saved before REV that still match
+     their Look as it came are moved to the Look as it is now; changed ones
+     are kept, and show as Yours. Without this, an owner who never touched
+     Gallery would find it "changed" when the Look itself was. */
+  var REV = 2;
+  var PREVIOUS = {
+    gallery: { style: 'tiles', size: 'medium', position: 'bottom', bar: true, labels: false, accent: '#ffffff', hint: true,
+      wallpaper: { type: 'gallery', value: 'rotate', every: 30, caption: true }, dim: 0.15,
+      clock: { position: 'top-right', size: 'medium', seconds: false, date: true }, greeting: false,
+      quiet: { on: false, after: 5, shift: true, art: false } },
+    frame: { style: 'glass', size: 'small', position: 'bottom', bar: false, labels: 'focus', accent: '#ffffff', hint: false,
+      wallpaper: { type: 'gallery', value: 'rotate', every: 60, caption: true }, dim: 0,
+      clock: { position: 'top-right', size: 'small', seconds: false, date: false }, greeting: false,
+      quiet: { on: true, after: 1, shift: true, art: true } },
+    clock: { style: 'clear', size: 'small', position: 'bottom', bar: false, labels: 'focus', accent: '#ffffff', hint: false,
+      wallpaper: { type: 'gradient', value: 'dusk', every: 30, caption: false }, dim: 0,
+      clock: { position: 'center', size: 'huge', seconds: false, date: true }, greeting: true,
+      quiet: { on: true, after: 5, shift: true, art: false } }
+  };
   function lookOf(id) { for (var i = 0; i < LOOKS.length; i++) if (LOOKS[i].id === id) return LOOKS[i]; return LOOKS[0]; }
 
   /* What each settings section owns, for "Reset this section". The weather's
@@ -129,8 +169,14 @@
     o.position = oneOf(o.position, ['bottom', 'middle'], 'bottom');
     var w = o.wallpaper || {};
     var type = w.type === 'upload' ? 'glasshouse' : w.type;   // the old dock's uploads live on in Glasshouse's own backgrounds
+    var shown = oneOf(type, ['gallery', 'glasshouse', 'color', 'gradient'], 'gallery');
+    /* Settings saved before 1.4 have no collection (o has the default's, merged
+       in, so c is asked). Pictures were paintings then; another background
+       takes the Look's, as nothing on screen shows it. */
+    var coll = (c && c.wallpaper && c.wallpaper.collection) || (shown === 'gallery' ? 'paintings' : lookOf(o.look).set.wallpaper.collection);
     o.wallpaper = {
-      type: oneOf(type, ['gallery', 'glasshouse', 'color', 'gradient'], 'gallery'),
+      type: shown,
+      collection: oneOf(coll, COLLECTION_IDS, 'paintings'),
       value: type === w.type ? String(w.value || '').slice(0, 200) : '',
       every: [10, 30, 60].indexOf(Number(w.every)) >= 0 ? Number(w.every) : 30,
       caption: w.caption !== false
@@ -153,6 +199,9 @@
     };
     var q = o.quiet || {};
     o.quiet = { on: !!q.on, after: [1, 2, 5, 10, 30].indexOf(Number(q.after)) >= 0 ? Number(q.after) : 5, shift: q.shift !== false, art: !!q.art };
+    o.rev = REV;
+    var saved = c && typeof c === 'object' && Object.keys(c).length > 0;
+    if (saved && !(Number(c.rev) >= REV) && PREVIOUS[o.look] && same(PREVIOUS[o.look], o)) return applyLook(o, o.look);
     return o;
   }
 
@@ -263,6 +312,9 @@
     SECTIONS: SECTIONS,
     LOOKS: LOOKS,
     lookOf: lookOf,
+    COLLECTIONS: COLLECTIONS,
+    collectionOf: collectionOf,
+    pictures: pictures,
     applyLook: applyLook,
     lookChanged: lookChanged,
     clean: clean,

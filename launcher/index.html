@@ -12,6 +12,13 @@
 *{box-sizing:border-box}
 html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080b12;color:#fff;font-family:"Outfit","Manrope",Arial,sans-serif}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outline:none;padding:0}
+/* everything the Home screen shows; settings on the TV shrink it to a live preview beside them (.peek) */
+#scene{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden;-webkit-transform-origin:0 0;transform-origin:0 0;
+  -webkit-transition:-webkit-transform .35s cubic-bezier(.4,0,.2,1);transition:transform .35s cubic-bezier(.4,0,.2,1)}
+.peek #scene{-webkit-transform:translate(48vw,19vh) scale(.46);transform:translate(48vw,19vh) scale(.46)}
+/* Each frame of a fade in the shrunk scene recomposites the whole screen under the settings page: on a
+   webOS 10 TV with a one-core Mali-G57 a Look preview cost 0.8 CPU-s with them, so previews change at once */
+.peek #scene *{-webkit-transition:none!important;transition:none!important}
 #walls{position:absolute;top:0;right:0;bottom:0;left:0;z-index:0;overflow:hidden}
 .wall{position:absolute;top:-1%;right:-1%;bottom:-1%;left:-1%;background:#080b12 center/cover no-repeat;opacity:0;transition:opacity .5s ease}
 .wall.on{opacity:1}
@@ -41,7 +48,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
 .pos-middle #dockwrap{bottom:40%}
 #dock{display:flex;gap:var(--gap);padding:var(--pad);border-radius:calc(var(--r) + var(--pad));max-width:86%}
 .bar #dock{background:rgba(218,222,232,.28);border:1px solid rgba(255,255,255,.22);box-shadow:0 20px 70px rgba(0,0,0,.3);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px)}
-.tile{position:relative;flex:0 0 var(--w);width:var(--w);height:var(--h);border-radius:var(--r);display:flex;align-items:center;justify-content:center;transition:transform .16s ease,box-shadow .16s ease}
+.tile{position:relative;flex:0 0 var(--w);width:var(--w);height:var(--h);border-radius:var(--r);display:flex;align-items:center;justify-content:center;transition:transform .16s ease}
 .tile img{width:var(--icon);height:var(--icon);object-fit:contain;border-radius:calc(var(--r) * .7);pointer-events:none}
 .tile .svg{width:46%;height:46%;display:block}
 .tile .txt{font-size:calc(var(--h) * .16);font-weight:600;text-align:center;padding:0 8px;line-height:1.15}
@@ -77,7 +84,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
 .down #row2{opacity:1;transform:none;pointer-events:auto}
 .down #dockwrap{transform:translateY(-210px)}
 .down #hint{opacity:0}
-.r2{width:220px;height:130px;border-radius:20px;background:rgba(30,34,44,.72);border:1px solid rgba(255,255,255,.16);font-size:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:transform .16s,box-shadow .16s}
+.r2{width:220px;height:130px;border-radius:20px;background:rgba(30,34,44,.72);border:1px solid rgba(255,255,255,.16);font-size:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:transform .16s}
 .bar .r2{-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 .r2 svg,.r2 img{width:46px;height:46px;object-fit:contain}
 .r2.focus{transform:scale(1.07);box-shadow:0 0 0 4px var(--accent)}
@@ -113,19 +120,20 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
 .sheet.open{display:block}
 .sheet h1{font-size:38px;font-weight:600;margin:0 0 34px}
 #grid{display:flex;flex-wrap:wrap;gap:26px;align-content:flex-start;height:calc(100% - 80px);overflow:hidden}
-.g{width:200px;height:170px;border-radius:20px;background:rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:19px;padding:0 10px;text-align:center;transition:transform .14s,box-shadow .14s}
+.g{width:200px;height:170px;border-radius:20px;background:rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:19px;padding:0 10px;text-align:center;transition:transform .14s}
 .g img{width:86px;height:86px;object-fit:contain}
 .g .ph{width:86px;height:86px;border-radius:20px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:600}
 .g span{max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .g.focus{transform:scale(1.07);box-shadow:0 0 0 4px var(--accent);background:rgba(255,255,255,.16)}
 #recents{top:auto;right:0;bottom:0;left:0;height:38%;padding:30px 70px;border-radius:28px 28px 0 0}
 #recentRow{display:flex;gap:22px}
-.rc{flex:0 0 270px;height:220px;border-radius:18px;overflow:hidden;background:#232936;font-size:20px;transition:transform .14s,box-shadow .14s}
+.rc{flex:0 0 270px;height:220px;border-radius:18px;overflow:hidden;background:#232936;font-size:20px;transition:transform .14s}
 .rc img{display:block;width:270px;height:152px;object-fit:cover;background:#11151e}
 .rc div{padding:16px 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rc.focus{transform:scale(1.05);box-shadow:0 0 0 4px var(--accent)}
 #recentHint{font-size:19px;opacity:.6;margin-top:20px}
-#settings{position:absolute;top:0;left:0;width:100%;height:100%;border:0;z-index:30;background:#0b0e15;display:none}
+/* transparent: the settings page leaves a window onto the scene */
+#settings{position:absolute;top:0;left:0;width:100%;height:100%;border:0;z-index:30;background:transparent;display:none}
 #toast{position:absolute;left:50%;top:6%;transform:translateX(-50%);background:rgba(20,24,34,.9);padding:16px 28px;border-radius:14px;font-size:24px;display:none;z-index:40}
 /* older TV browsers (webOS 6 and before) have no gap in flex rows: margins instead, only there */
 .nogap #widgets>*+*{margin-top:6px}
@@ -139,11 +147,13 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
 </style>
 </head>
 <body>
+<div id="scene">
 <div id="walls"><div id="wallA" class="wall"></div><div id="wallB" class="wall"></div></div><div id="shade"></div><div id="quietShade"></div><div id="caption"></div>
 <div id="widgets"><div id="greet"></div><div id="time"></div><div id="date"></div><div id="weather"></div></div>
 <div id="dockwrap"><div id="dock"></div></div>
 <div id="row2"></div>
 <div id="hint"><i></i>More</div>
+</div>
 <div id="apps" class="sheet"><h1>All apps</h1><div id="grid"></div></div>
 <div id="recents" class="sheet"><h1>Recent apps</h1><div id="recentRow"></div><div id="recentHint">OK opens &middot; Down closes the app &middot; Back returns</div></div>
 <div id="menu"><h2 id="menuTitle"></h2><div id="menuRows"></div></div>
@@ -160,6 +170,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
   var cfg = null, cat = null, dock = [], row2 = [], focus = { row: 0, i: 0 }, mode = 'home', gridItems = [], recentItems = [];
   var BOOT = new Date().getTime();       /* icons are cached a day by Glasshouse: fresh ones on each start */
   var covered = false;
+  /* index.html?preview=1: a picture of the dock for the phone's settings, drawn with the settings it is handed; no keys, no quiet mode, nothing saved */
+  var PREVIEW = /[?&]preview=1\b/.test(location.search);
+  var peeking = false;   /* the TV's settings are open beside it */
   var $ = function (id) { return document.getElementById(id); };
   function now() { return new Date().getTime(); }
   function closestButton(el) { while (el && el !== document) { if (el.tagName === 'BUTTON') return el; el = el.parentNode; } return null; }
@@ -237,7 +250,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
   function render() {
     var root = document.documentElement;
     root.className = ['st-' + cfg.style, 's-' + cfg.size, cfg.bar ? 'bar' : '', cfg.labels === true ? 'labels' : cfg.labels === 'focus' ? 'labels-focus' : '',
-      cfg.hint ? '' : 'nohint', 'pos-' + cfg.position, mode === 'down' ? 'down' : '', quiet ? 'quiet' : '', cfg.quiet.art ? 'art' : ''].join(' ');
+      cfg.hint ? '' : 'nohint', 'pos-' + cfg.position, mode === 'down' ? 'down' : '', quiet ? 'quiet' : '', cfg.quiet.art ? 'art' : '', peeking ? 'peek' : ''].join(' ');
     root.style.setProperty('--accent', cfg.accent);
 
     dock = (cfg.apps.length ? cfg.apps : defaultApps()).map(describe).filter(Boolean);
@@ -326,7 +339,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
     paint(el);
     el.style.zIndex = '1'; old.style.zIndex = '0';
     el.className = 'wall on';
-    setTimeout(function () { if (wallSrc === key) old.className = 'wall'; }, 520);
+    /* let go of the old picture too, or two full-screen bitmaps stay decoded */
+    setTimeout(function () { if (wallSrc === key) { old.className = 'wall'; old.style.background = ''; old.style.backgroundImage = ''; } }, 520);
     wallTop = next;
   }
   function showPicture(src, p, gen) {
@@ -354,10 +368,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
     x.send();
   }
   function painting(list) {
-    if (!list.length) return null;
-    var w = cfg.wallpaper;
-    if (w.value !== 'rotate') return byId(list, w.value) || list[0];
-    return list[Math.floor(now() / (w.every * 60000)) % list.length];
+    var w = cfg.wallpaper, set = D.pictures(list, w.collection);
+    if (w.value !== 'rotate') return byId(list, w.value) || set[0] || list[0] || null;
+    if (!set.length) return list[0] || null;
+    return set[Math.floor(now() / (w.every * 60000)) % set.length];
   }
   function caption(p) {
     var c = $('caption');
@@ -600,10 +614,13 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
     document.body.appendChild(f);
     f.style.display = 'block';
     mode = 'settings';
+    focus.row = 0; focus.i = Math.min(focus.i, Math.max(0, dock.length - 1));
+    if (cfg && cat) render();
   }
   function closeSettings() {
     var f = $('settings');
     if (f) { f.src = 'about:blank'; f.parentNode.removeChild(f); }
+    peeking = false; document.documentElement.classList.remove('peek');
     focus.row = 0; focus.i = Math.min(focus.i, Math.max(0, dock.length - 1));
     setMode('home');
     window.focus();
@@ -614,7 +631,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
   var LONG = 600, okHeld = false, okLong = false, okTimer = null;
   function okReset() { clearTimeout(okTimer); okTimer = null; okHeld = okLong = false; }
   document.addEventListener('keyup', function (e) {
-    if (mode === 'settings' || e.keyCode !== KEY.OK || !okHeld) return;
+    if (PREVIEW || mode === 'settings' || e.keyCode !== KEY.OK || !okHeld) return;
     e.preventDefault();
     var long = okLong;
     okReset();
@@ -622,7 +639,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
   });
   window.addEventListener('blur', okReset);
   document.addEventListener('keydown', function (e) {
-    if (mode === 'settings') return;
+    if (PREVIEW || mode === 'settings') return;
     var k = e.keyCode;
     poked();
     if (quiet) { wake(); e.preventDefault(); return; }   /* the first press only wakes the dock */
@@ -643,7 +660,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
   /* the Magic Remote's pointer: hover focuses, click opens */
   document.addEventListener('mouseover', function (e) {
     var b = closestButton(e.target);
-    if (!b || mode === 'settings') return;
+    if (PREVIEW || !b || mode === 'settings') return;
     if (b.hasAttribute('data-m')) { menu.i = +b.getAttribute('data-m'); return paintFocus(); }
     if (mode === 'menu') return;
     if (b.hasAttribute('data-g')) focus.g = +b.getAttribute('data-g');
@@ -653,7 +670,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
   });
   document.addEventListener('click', function (e) {
     var b = closestButton(e.target);
-    if (!b || mode === 'settings') return;
+    if (PREVIEW || !b || mode === 'settings') return;
     if (mode === 'menu' && !b.hasAttribute('data-m')) return closeMenu();
     ok();
   });
@@ -672,6 +689,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
     try { localStorage.setItem(CACHE, JSON.stringify({ cfg: cfg, cat: cat })); } catch (e) {}
   }
   (function fromCache() {
+    if (PREVIEW) return;
     try {
       var c = JSON.parse(localStorage.getItem(CACHE) || 'null');
       if (c && c.cfg && c.cat) { apply(D.clean(c.cfg), c.cat); hideBoot(); }
@@ -681,10 +699,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
   function loadCatalogue(cb) { D.catalogue(function (err, c) { if (!err && c) apply(null, c); if (cb) cb(); }); }
   function refresh(cb) { var asked = now(); D.load(function (err, c, found) { if (!err && found && asked > savedAt + 1500) apply(c, null); if (cb) cb(err, c, found); }); }
 
-  var pending = 2;
+  var pending = PREVIEW ? 1 : 2;
   function loaded() { if (--pending === 0) { if (!cfg) apply(D.clean({}), null); hideBoot(); } }
   loadCatalogue(loaded);
-  refresh(function (err, c, found) {
+  if (!PREVIEW) refresh(function (err, c, found) {
     if (err || found) return loaded();
     /* nothing saved yet: carry the old dock's settings over, if it is still installed */
     D.importOldDock(function (old) {
@@ -701,7 +719,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
   var SHIFTS = [[0, 0], [10, 6], [-8, 10], [6, -10], [-10, -6], [8, 4]];   /* px: the clock and date drift, the picture stays */
   function poked() { lastPoke = now(); }
   function checkQuiet() {
-    if (!cfg || !cfg.quiet.on || covered || quiet || mode !== 'home') return;
+    if (PREVIEW || !cfg || !cfg.quiet.on || covered || quiet || mode !== 'home') return;
     if (now() - lastPoke >= cfg.quiet.after * 60000) { quiet = true; okReset(); document.documentElement.classList.add('quiet'); shiftStep = 0; }
   }
   function shift() {
@@ -729,7 +747,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
       }, wait + 20);
     })();
     /* settings changed on a phone show up within a few seconds, while the dock is on screen */
-    pollTimer = setInterval(function () { if (mode === 'home' || mode === 'down') refresh(); checkQuiet(); }, 5000);
+    pollTimer = setInterval(function () { if (!PREVIEW && (mode === 'home' || mode === 'down')) refresh(); checkQuiet(); }, 5000);
   }
   function stopTimers() { clearTimeout(tickTimer); clearInterval(pollTimer); tickTimer = pollTimer = null; }
   function setCovered(c) {
@@ -744,15 +762,34 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
     refresh();
     startTimers();
   }
-  if (GH) {
+  if (GH && !PREVIEW) {
     GH.onCovered(function (c) { setCovered(c || document.hidden === true); });
     GH.onHome(function () { wake(); if (mode === 'menu') closeMenu(); goHome(); setCovered(false); });
     GH.onChanged(function () { loadCatalogue(); });
   }
-  document.addEventListener('visibilitychange', function () { setCovered(document.hidden === true || (GH ? GH.isCovered() : false)); });
+  document.addEventListener('visibilitychange', function () { setCovered(document.hidden === true || (GH && !PREVIEW ? GH.isCovered() : false)); });
   startTimers();
 
-  window.DockLauncher = { closeSettings: closeSettings };
+  /* For the settings pages, which draw the dock as they change it.
+     show(c, saved): draw with c. saved: c is what was just saved, so a poll
+     that left before the save does not undo it; otherwise c is only tried
+     (a Look under the TV's highlight), and the next show puts it back.
+     peek(on): the TV's settings leave room for the dock beside them. */
+  function show(c, saved) {
+    if (!c) return;
+    if (saved) {
+      savedAt = now();
+      try { localStorage.setItem(CACHE, JSON.stringify({ cfg: c, cat: cat })); } catch (e) {}
+    }
+    cfg = c; cfgKey = JSON.stringify(c);
+    if (cat) render();
+    hideBoot();
+  }
+  function peek(on) {
+    peeking = !!on;
+    document.documentElement.classList.toggle('peek', peeking);
+  }
+  window.DockLauncher = { closeSettings: closeSettings, show: show, peek: peek };
 })();
 </script>
 </body>
