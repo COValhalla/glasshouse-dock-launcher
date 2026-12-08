@@ -192,6 +192,8 @@ body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:an
       .slice(0, 6).map(function (a) { return 'app:' + a.id; });
   }
   function painting(id) { for (var i = 0; i < paintings.length; i++) if (paintings[i].id === id) return paintings[i]; return null; }
+  /* the pictures of the chosen collection */
+  function shelf() { return D.pictures(paintings, cfg.wallpaper.collection); }
 
   /* ---- rows ----
      { head } a heading; otherwise { label, value (html), hint, act, press,
@@ -285,17 +287,17 @@ body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:an
         press: on && !changed ? 'Using it now' : on ? 'Press OK to put it back' : 'Press OK to use ' + l.name,
         act: function () { save(D.applyLook(cfg, l.id), l.name); } });
     });
-    var w = cfg.wallpaper, types = [['gallery', 'Paintings'], ['glasshouse', 'Glasshouse'], ['color', 'Colour'], ['gradient', 'Gradient']];
+    var w = cfg.wallpaper, types = [['gallery', 'Pictures'], ['glasshouse', 'Glasshouse'], ['color', 'Colour'], ['gradient', 'Gradient']];
     var ti = find(types, w.type), nt = types[(ti + 1) % types.length];
     r.push(head('Quick changes'),
       { label: 'Background', value: esc(types[ti][1]), peek: types.map(function (o) { return o[1]; }), cur: ti,
-        hint: 'What is behind the dock. The painting, colour and darkening are under Customise.',
+        hint: 'What is behind the dock. The collection of pictures, the colour and the darkening are under Customise.',
         press: 'Press OK for ' + nt[1], act: function () { save({ wallpaper: wallFor(nt[0]) }); } },
       choice('Tile size', 'size', [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large']], 'How big the tiles are.'),
       toggle('Quiet mode', 'quiet.on', 'After a pause on the Home screen, the dock steps aside. Any button brings it back.'),
       head('Everything else'),
       { label: 'Customise', opens: true, value: changed ? 'Changed' : '', press: 'Press OK to open', act: function () { open(customiseView()); },
-        hint: 'Every detail of the look: tile style, bar, names and highlight, the painting and darkening, where the clock sits and how big, and quiet mode.' });
+        hint: 'Every detail of the look: tile style, bar, names and highlight, the pictures and darkening, where the clock sits and how big, and quiet mode.' });
     if (changed) r = r.concat(resetLook(cur));
     return r;
   }
@@ -330,22 +332,28 @@ body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:an
   }
 
   function bgRows() {
-    var w = cfg.wallpaper, types = [['gallery', 'Paintings'], ['glasshouse', 'Glasshouse'], ['color', 'Colour'], ['gradient', 'Gradient']];
+    var w = cfg.wallpaper, types = [['gallery', 'Pictures'], ['glasshouse', 'Glasshouse'], ['color', 'Colour'], ['gradient', 'Gradient']];
     var ti = find(types, w.type), nt = types[(ti + 1) % types.length][0];
     var r = [head('Picture'), {
       label: 'Background', value: esc(types[ti][1]), peek: types.map(function (o) { return o[1]; }), cur: ti,
-      hint: 'What is behind the dock: one of 27 paintings, Glasshouse’s own background, a plain colour or a gradient.',
+      hint: 'What is behind the dock: pictures from one of ' + D.COLLECTIONS.length + ' collections, Glasshouse’s own background, a plain colour or a gradient.',
       press: 'Press OK for ' + types[(ti + 1) % types.length][1], act: function () { save({ wallpaper: wallFor(nt) }); } }];
     if (w.type === 'gallery') {
-      var rot = w.value === 'rotate', p = painting(w.value);
-      r.push({ label: 'Painting', value: rot ? 'A new one regularly' : 'Always the same', peek: ['A new one regularly', 'Always the same'], cur: rot ? 0 : 1,
-        hint: rot ? 'The paintings take turns.' : 'The one painting you chose.',
+      var rot = w.value === 'rotate', p = painting(w.value), set = shelf();
+      var ci = Math.max(0, find(D.COLLECTIONS.map(function (c) { return [c.id]; }), w.collection)), coll = D.COLLECTIONS[ci];
+      var nc = D.COLLECTIONS[(ci + 1) % D.COLLECTIONS.length], ncFirst = D.pictures(paintings, nc.id)[0];
+      r.push({ label: 'Collection', value: esc(coll.name), peek: D.COLLECTIONS.map(function (c) { return c.name; }), cur: ci,
+        hint: coll.blurb + ' ' + set.length + ' pictures.', press: 'Press OK for ' + nc.name,
+        /* one picture stays one picture: the first of the next collection */
+        act: function () { save({ wallpaper: { collection: nc.id, value: rot || !ncFirst ? 'rotate' : ncFirst.id } }, nc.name); } });
+      r.push({ label: 'Picture', value: rot ? 'A new one regularly' : 'Always the same', peek: ['A new one regularly', 'Always the same'], cur: rot ? 0 : 1,
+        hint: rot ? 'The ' + set.length + ' pictures of ' + coll.name + ' take turns.' : 'The one picture you chose.',
         press: rot ? 'Press OK to keep to one' : 'Press OK to take turns',
-        act: function () { save({ wallpaper: { value: rot ? (paintings[0] || {}).id || 'rotate' : 'rotate' } }); } });
-      if (rot) r.push(choice('Change every', 'wallpaper.every', [[10, '10 minutes'], [30, '30 minutes'], [60, 'Hour']], 'How long each painting stays.'));
-      else r.push({ label: 'Which painting', value: esc(p ? p.title : 'None'), opens: true,
-        hint: p ? p.title + ', ' + p.artist + '.' : 'Choose one of the 27.', press: 'Press OK to choose', act: function () { open(gridView()); } });
-      r.push(toggle('Title and painter', 'wallpaper.caption', 'The painting’s title and painter, small in a corner.'));
+        act: function () { save({ wallpaper: { value: rot ? (set[0] || {}).id || 'rotate' : 'rotate' } }); } });
+      if (rot) r.push(choice('Change every', 'wallpaper.every', [[10, '10 minutes'], [30, '30 minutes'], [60, 'Hour']], 'How long each picture stays.'));
+      else r.push({ label: 'Which picture', value: esc(p ? p.title : 'None'), opens: true,
+        hint: p ? p.title + ', ' + p.artist + '.' : 'Choose one of the ' + set.length + '.', press: 'Press OK to choose', act: function () { open(gridView()); } });
+      r.push(toggle('Title and artist', 'wallpaper.caption', 'The picture’s title and who made it, small in a corner.'));
     } else if (w.type === 'glasshouse') {
       r.push({ label: 'Glasshouse’s background', value: 'Time of day', qr: dashUrl(),
         hint: 'The background Glasshouse Home uses for the time of day. To use your own pictures, upload them in the Glasshouse dashboard: Home, Background, Your own.' });
@@ -364,7 +372,7 @@ body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:an
   }
   function bar(f) { f = Math.max(0, Math.min(1, f)); return '<span class="bar"><i style="width:' + (f * 100) + '%"></i><b style="left:' + (f * 100) + '%"></b></span>'; }
 
-  function gridView() { return { title: 'Paintings', grid: true, sel: Math.max(0, paintings.indexOf(painting(cfg.wallpaper.value))) }; }
+  function gridView() { return { title: D.collectionOf(cfg.wallpaper.collection).name, grid: true, sel: Math.max(0, shelf().indexOf(painting(cfg.wallpaper.value))) }; }
 
   function clockRows() {
     return [head('Clock'),
@@ -429,7 +437,7 @@ body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:an
     return [head('Quiet mode'),
       toggle('Quiet mode', 'quiet.on', 'After a pause on the Home screen, the dock steps aside and the picture dims, leaving the clock. Any button brings it back; that first press does nothing else.'),
       choice('After', 'quiet.after', [[1, '1 minute'], [2, '2 minutes'], [5, '5 minutes'], [10, '10 minutes'], [30, '30 minutes']], 'How long the Home screen waits, with no button pressed, before it goes quiet. It only starts on the Home screen, never over an app.'),
-      toggle('Keep the picture bright', 'quiet.art', 'While quiet, leave the picture as it is, with the painting’s title, like a picture frame. Off dims it.'),
+      toggle('Keep the picture bright', 'quiet.art', 'While quiet, leave the picture as it is, with its title, like a picture frame. Off dims it.'),
       toggle('Move the clock a little', 'quiet.shift', 'While quiet, the clock and date shift a few pixels each minute, so nothing stays in one place on an OLED screen.')];
   }
 
@@ -544,7 +552,7 @@ body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:an
   function renderGrid(v) {
     $('rows').style.display = 'none'; rows = [];
     var cur = cfg.wallpaper.value;
-    $('grid').innerHTML = paintings.map(function (p, i) {
+    $('grid').innerHTML = shelf().map(function (p, i) {
       return '<div class="th' + (i === v.sel ? ' sel' : '') + (p.id === cur ? ' cur' : '') + '" data-p="' + i + '"><img src="gallery/thumbs/' + encodeURIComponent(p.id) + '" alt=""></div>';
     }).join('');
     pick(v.sel);
@@ -556,8 +564,8 @@ body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:an
     v.sel = i;
     for (var k = 0; k < els.length; k++) els[k].className = els[k].className.replace(/ sel\b/, '') + (k === i ? ' sel' : '');
     follow(els[i].offsetTop, els[i].offsetHeight, $('grid'));
-    var p = paintings[i];
-    hint({ label: p.title, hint: p.artist + '.', press: p.id === cfg.wallpaper.value ? 'Showing now. Back to return' : 'Press OK to use this painting', act: true });
+    var p = shelf()[i];
+    hint({ label: p.title, hint: p.artist + '.', press: p.id === cfg.wallpaper.value ? 'Showing now. Back to return' : 'Press OK to use this picture', act: true });
   }
   /* the thumbnail on the line above or below, nearest across */
   function gridStep(d) {
@@ -576,7 +584,7 @@ body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:an
   /* ---- what OK does ---- */
   function ok() {
     var v = view();
-    if (v.grid) { var p = paintings[v.sel]; close(); return save({ wallpaper: { type: 'gallery', value: p.id } }, 'Painting changed'); }
+    if (v.grid) { var p = shelf()[v.sel]; close(); return save({ wallpaper: { type: 'gallery', value: p.id } }, 'Picture changed'); }
     var r = rows[v.sel];
     if (!r) return;
     if (adjusting) { var a = adjusting; adjusting = null; return save(setObj(a.key, Math.round(a.v * 100) / 100)); }

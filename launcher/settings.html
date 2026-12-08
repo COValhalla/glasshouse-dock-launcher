@@ -206,7 +206,7 @@ input::placeholder{color:var(--w60)}
   var SECTIONS = [['look', 'Look'], ['dock', 'Dock'], ['background', 'Background'], ['clock', 'Clock & weather'], ['quiet', 'Quiet'], ['glasshouse', 'Glasshouse'], ['about', 'About']];
   var OLD = { weather: 'clock', more: 'glasshouse' };   /* addresses from before 1.2 */
   /* what each Look's drawing shows behind it */
-  var PREVIEW_ART = { gallery: 'katsushika-hokusai-the-great-wave-off-kanagawa.jpg', frame: 'vincent-van-gogh-almond-blossom.jpg' };
+  var PREVIEW_ART = { gallery: 'katsushika-hokusai-the-great-wave-off-kanagawa.jpg', frame: 'hiroshige-kanbara-evening-snow.jpg', clock: 'nasa-earthrise.jpg' };
   var GRADIENT_CSS = { aurora: 'linear-gradient(135deg,#1b1446,#0f4c5c 55%,#14321f)', sunset: 'linear-gradient(160deg,#2b1055,#d4418e 60%,#f8b26a)',
     dusk: 'linear-gradient(160deg,#0d1b2a,#1b263b 50%,#415a77)' };
   var section = 'look', editing = null, query = '', places = null, placeNote = '';
@@ -258,6 +258,13 @@ input::placeholder{color:var(--w60)}
       .slice(0, 6).map(function (a) { return 'app:' + a.id; });
   }
   function painting(id) { for (var i = 0; i < paintings.length; i++) if (paintings[i].id === id) return paintings[i]; return null; }
+  /* the pictures of the chosen collection */
+  function shelf() { return D.pictures(paintings, cfg.wallpaper.collection); }
+  /* the wallpaper change for another collection: one picture stays one picture, the first of the new one */
+  function collectionChange(id) {
+    var first = D.pictures(paintings, id)[0];
+    return { wallpaper: { type: 'gallery', collection: id, value: cfg.wallpaper.value === 'rotate' || !first ? 'rotate' : first.id } };
+  }
 
   /* ---- pieces ---- */
   function row(t, d, ctl, wide) {
@@ -328,7 +335,7 @@ input::placeholder{color:var(--w60)}
   /* ---- Looks ---- */
   function preview(l) {
     var t = l.set, w = t.wallpaper, bg;
-    if (w.type === 'gallery') bg = 'background-image:url(gallery/thumbs/' + encodeURIComponent(PREVIEW_ART[l.id] || (paintings[0] || {}).id || '') + ')';
+    if (w.type === 'gallery') bg = 'background-image:url(gallery/thumbs/' + encodeURIComponent(PREVIEW_ART[l.id] || (D.pictures(paintings, w.collection)[0] || {}).id || '') + ')';
     else if (w.type === 'color') bg = 'background:' + w.value;
     else if (w.type === 'gradient') bg = 'background:' + (GRADIENT_CSS[w.value] || GRADIENT_CSS.dusk);
     else bg = 'background:linear-gradient(180deg,#2c5364,#203a43 55%,#0f2027)';   /* Glasshouse's own: a stand-in */
@@ -361,20 +368,23 @@ input::placeholder{color:var(--w60)}
 
   function backgroundSection() {
     var w = cfg.wallpaper, h = '<div class="sec">Background</div>' + grp('Picture');
-    h += row('Background', 'What is behind the dock.', [['gallery', 'Paintings'], ['glasshouse', 'Glasshouse'], ['color', 'Colour'], ['gradient', 'Gradient']].map(function (o) {
+    h += row('Background', 'What is behind the dock.', [['gallery', 'Pictures'], ['glasshouse', 'Glasshouse'], ['color', 'Colour'], ['gradient', 'Gradient']].map(function (o) {
       return '<button type="button" data-wall="' + o[0] + '"' + (w.type === o[0] ? ' class="on"' : '') + '>' + o[1] + '</button>';
     }).join(''), true);
     if (w.type === 'gallery') {
-      var rot = w.value === 'rotate', p = painting(w.value);
-      h += row('Painting', rot ? 'The 27 paintings take turns.' : 'The one painting you choose below.',
+      var rot = w.value === 'rotate', p = painting(w.value), set = shelf(), coll = D.collectionOf(w.collection);
+      h += row('Collection', esc(coll.blurb), D.COLLECTIONS.map(function (c) {
+        return '<button type="button" data-coll="' + c.id + '"' + (c.id === coll.id ? ' class="on"' : '') + '>' + esc(c.name) + '</button>';
+      }).join(''), true);
+      h += row('Picture', rot ? 'The ' + set.length + ' pictures of ' + esc(coll.name) + ' take turns.' : 'The one picture you choose below.',
         '<button type="button" data-gal="rotate"' + (rot ? ' class="on"' : '') + '>A new one regularly</button>' +
-        '<button type="button" data-gal="' + esc(rot ? (paintings[0] || {}).id || 'rotate' : w.value) + '"' + (rot ? '' : ' class="on"') + '>Always the same</button>', true);
-      if (rot) h += choiceRow('Change every', 'How long each painting stays.', 'wallpaper.every', [[10, '10 minutes'], [30, '30 minutes'], [60, 'Hour']]);
-      else h += '<div class="gal">' + paintings.map(function (q) {
+        '<button type="button" data-gal="' + esc(rot ? (set[0] || {}).id || 'rotate' : w.value) + '"' + (rot ? '' : ' class="on"') + '>Always the same</button>', true);
+      if (rot) h += choiceRow('Change every', 'How long each picture stays.', 'wallpaper.every', [[10, '10 minutes'], [30, '30 minutes'], [60, 'Hour']]);
+      else h += '<div class="gal">' + set.map(function (q) {
         return '<button type="button" data-gal="' + esc(q.id) + '"' + (q.id === w.value ? ' class="on"' : '') + ' title="' + esc(q.title + ', ' + q.artist) + '">' +
           '<img src="gallery/thumbs/' + encodeURIComponent(q.id) + '" alt="' + esc(q.title) + '" loading="lazy"></button>';
       }).join('') + '</div>' + (p ? '<div class="galname"><b>' + esc(p.title) + '</b>, ' + esc(p.artist) + '</div>' : '');
-      h += toggleRow('Title and painter', 'The painting’s title and painter, small in a corner.', 'wallpaper.caption');
+      h += toggleRow('Title and artist', 'The picture’s title and who made it, small in a corner.', 'wallpaper.caption');
     } else if (w.type === 'glasshouse') {
       h += '<div class="note">The background Glasshouse Home uses for the time of day. To use your own pictures, upload them in the ' +
         '<a href="/">Glasshouse dashboard</a>: <b>Home</b>, <b>Background</b>, <b>Your own</b>. Glasshouse scales them to 1920 × 1080.</div>';
@@ -419,7 +429,7 @@ input::placeholder{color:var(--w60)}
     return '<div class="sec">Quiet</div>' + grp('Quiet mode') +
       toggleRow('Quiet mode', 'After a pause on the Home screen, the dock steps aside and the picture dims, leaving the clock. Any button brings it back; that first press does nothing else.', 'quiet.on') +
       choiceRow('After', 'How long the Home screen waits, with no button pressed, before it goes quiet.', 'quiet.after', [[1, '1 min'], [2, '2 min'], [5, '5 min'], [10, '10 min'], [30, '30 min']]) +
-      toggleRow('Keep the picture bright', 'While quiet, leave the picture as it is, with the painting’s title, like a picture frame. Off dims it.', 'quiet.art') +
+      toggleRow('Keep the picture bright', 'While quiet, leave the picture as it is, with its title, like a picture frame. Off dims it.', 'quiet.art') +
       toggleRow('Move the clock a little', 'While quiet, the clock and date shift a few pixels each minute, so nothing stays in one place on an OLED screen.', 'quiet.shift') +
       '<div class="note">Quiet mode only starts on the Home screen: never over an app, in All apps or in settings.</div>' + resetRow('quiet');
   }
@@ -506,6 +516,7 @@ input::placeholder{color:var(--w60)}
       return save({ wallpaper: { type: type, value: type === 'gallery' ? 'rotate' : type === 'color' ? WALL_COLORS[0][0] : type === 'gradient' ? GRADIENTS[0][0] : '' } });
     }
     if ((b = closest(e.target, 'data-gal'))) return save({ wallpaper: { type: 'gallery', value: b.getAttribute('data-gal') } });
+    if ((b = closest(e.target, 'data-coll'))) return save(collectionChange(b.getAttribute('data-coll')), D.collectionOf(b.getAttribute('data-coll')).name);
     if ((b = closest(e.target, 'data-place'))) {
       var p = places[+b.getAttribute('data-place')];
       places = null; placeNote = ''; query = '';

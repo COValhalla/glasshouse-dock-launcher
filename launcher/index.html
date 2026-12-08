@@ -354,10 +354,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
     x.send();
   }
   function painting(list) {
-    if (!list.length) return null;
-    var w = cfg.wallpaper;
-    if (w.value !== 'rotate') return byId(list, w.value) || list[0];
-    return list[Math.floor(now() / (w.every * 60000)) % list.length];
+    var w = cfg.wallpaper, set = D.pictures(list, w.collection);
+    if (w.value !== 'rotate') return byId(list, w.value) || set[0] || list[0] || null;
+    if (!set.length) return list[0] || null;
+    return set[Math.floor(now() / (w.every * 60000)) % set.length];
   }
   function caption(p) {
     var c = $('caption');
