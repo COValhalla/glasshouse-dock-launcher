@@ -2,8 +2,8 @@
 <html>
 <head>
 <meta charset="utf-8">
-<title>Dock settings</title>
-<!-- Glasshouse Dock settings on the TV, in a frame over the dock (Down,
+<title>Mantel settings</title>
+<!-- Mantel's settings on the TV, in a frame over the dock (Down,
      Settings). Laid out like Glasshouse's own TV dashboard, so it reads as part
      of the same system: sections along the top (Left and Right), rows of a
      label and its value (Up and Down), what the selected row means on the right,
@@ -130,7 +130,7 @@ html.peek,html.peek body{background:transparent}
 <body>
 <div id="window"></div>
 <div id="stage">
-  <div id="top"><div id="clock"></div><div id="name">Glasshouse Dock</div></div>
+  <div id="top"><div id="clock"></div><div id="name">Mantel</div></div>
   <div id="tabs"></div>
   <div id="main">
     <div id="list"><div id="rows"></div><div id="grid"></div><div class="more" id="moreUp">&#9650;</div><div class="more" id="moreDown">&#9660;</div></div>
@@ -514,7 +514,7 @@ html.peek,html.peek body{background:transparent}
       head('LG Home'),
       { label: 'Getting to LG Home', value: 'Hold Home', hint: 'Hold the remote’s Home button to open LG’s own Home. A short press always comes back to the dock.' },
       head('About'),
-      { label: 'Glasshouse Dock', value: esc(version ? 'Version ' + version : ''), hint: 'A Glasshouse custom launcher. Not part of Glasshouse itself.' });
+      { label: 'Mantel', value: esc(version ? 'Version ' + version : ''), hint: 'A Home screen for Glasshouse. Not part of Glasshouse itself.' });
     return r;
   }
 
