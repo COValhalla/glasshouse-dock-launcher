@@ -1,5 +1,6 @@
 {
  "dock": {
+  "look": "gallery",
   "apps": [
    "app:tv.stremioorigin.app",
    "app:io.github.sarahahzub.chromium",

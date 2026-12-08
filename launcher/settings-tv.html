@@ -245,7 +245,7 @@ body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:an
         : { label: 'Move right', value: 'Last', hint: 'Already last in the dock.' });
       var c = find(TILE_COLORS, cfg.tileColors[e] || ''), nc = TILE_COLORS[(c + 1) % TILE_COLORS.length];
       r.push({ label: 'Tile colour', value: swatch(TILE_COLORS[c][0]) + esc(TILE_COLORS[c][1]), peek: TILE_COLORS.map(function (o) { return o[1]; }), cur: c,
-        hint: 'The colour of its tile' + (cfg.style === 'tiles' ? '.' : ', shown with the Colour tiles style (Look, Style).'),
+        hint: 'The colour of its tile' + (cfg.style === 'tiles' ? '.' : ', shown with the Colour tiles style (Look, Customise, Style).'),
         press: 'Press OK for ' + nc[1], act: function () {
           var tc = copy(cfg.tileColors); if (nc[0]) tc[e] = nc[0]; else delete tc[e]; save({ tileColors: tc });
         } });
@@ -274,7 +274,49 @@ body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:an
     } };
   }
 
-  function lookRows() {
+  /* ---- the Look tab: ready-made Looks first, three quick changes, then everything else ---- */
+  function looksRows() {
+    var changed = D.lookChanged(cfg), cur = D.lookOf(cfg.look), r = [head('Looks')];
+    D.LOOKS.forEach(function (l) {
+      var on = l.id === cfg.look;
+      r.push({ label: l.name, value: on ? (changed ? 'Yours' : 'On') : '', cls: on ? 'on' : '',
+        hint: l.blurb + (on && changed ? ' You have changed some of it since: press OK to put it back as it came.' : '') +
+          ' Your apps, the weather and the clock’s hours stay as they are.',
+        press: on && !changed ? 'Using it now' : on ? 'Press OK to put it back' : 'Press OK to use ' + l.name,
+        act: function () { save(D.applyLook(cfg, l.id), l.name); } });
+    });
+    var w = cfg.wallpaper, types = [['gallery', 'Paintings'], ['glasshouse', 'Glasshouse'], ['color', 'Colour'], ['gradient', 'Gradient']];
+    var ti = find(types, w.type), nt = types[(ti + 1) % types.length];
+    r.push(head('Quick changes'),
+      { label: 'Background', value: esc(types[ti][1]), peek: types.map(function (o) { return o[1]; }), cur: ti,
+        hint: 'What is behind the dock. The painting, colour and darkening are under Customise.',
+        press: 'Press OK for ' + nt[1], act: function () { save({ wallpaper: wallFor(nt[0]) }); } },
+      choice('Tile size', 'size', [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large']], 'How big the tiles are.'),
+      toggle('Quiet mode', 'quiet.on', 'After a pause on the Home screen, the dock steps aside. Any button brings it back.'),
+      head('Everything else'),
+      { label: 'Customise', opens: true, value: changed ? 'Changed' : '', press: 'Press OK to open', act: function () { open(customiseView()); },
+        hint: 'Every detail of the look: tile style, bar, names and highlight, the painting and darkening, where the clock sits and how big, and quiet mode.' });
+    if (changed) r = r.concat(resetLook(cur));
+    return r;
+  }
+  function wallFor(type) { return { type: type, value: type === 'gallery' ? 'rotate' : type === 'color' ? WALL_COLORS[0][0] : type === 'gradient' ? GRADIENTS[0][0] : '' }; }
+  function resetLook(cur) {
+    var on = armed === 'look';
+    return [head('Start again'), { label: 'Put back ' + cur.name, value: on ? 'Press OK again' : '', cls: on ? 'on' : '',
+      hint: 'Undoes your changes to the look, so it is ' + cur.name + ' as it came. Your apps, the weather and the clock’s hours stay.',
+      press: on ? 'Press OK again to put it back' : 'Press OK, then OK again', act: function () {
+        if (armed !== 'look') { armed = 'look'; return render(); }
+        armed = ''; save(D.applyLook(cfg, cfg.look), cur.name + ' put back');
+      } }];
+  }
+  function customiseView() {
+    return { title: 'Customise', sel: 2, rows: function () {
+      var r = [back('Look')].concat(tilesRows(), bgRows(), clockLayoutRows(), quietRows());
+      return D.lookChanged(cfg) ? r.concat(resetLook(D.lookOf(cfg.look))) : r;
+    } };
+  }
+
+  function tilesRows() {
     return [head('Tiles'),
       choice('Style', 'style', [['tiles', 'Colour tiles'], ['glass', 'Glass'], ['liquid', 'Liquid glass'], ['clear', 'Icons only']],
         'How each app is drawn. Colour tiles take the app’s colour, or one you choose under Dock.'),
@@ -284,7 +326,7 @@ body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:an
       choice('Names under the icons', 'labels', [[true, 'Always'], ['focus', 'When selected'], [false, 'Never']], 'Each app’s name under its tile.'),
       head('Around the dock'),
       choice('Highlight colour', 'accent', ACCENTS, 'The ring around the selected tile.', true),
-      toggle('“More” hint', 'hint', 'A small reminder under the dock that Down opens Settings and All apps.')].concat(resetRows('look'));
+      toggle('“More” hint', 'hint', 'A small reminder under the dock that Down opens Settings and All apps.')];
   }
 
   function bgRows() {
@@ -293,9 +335,7 @@ body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:an
     var r = [head('Picture'), {
       label: 'Background', value: esc(types[ti][1]), peek: types.map(function (o) { return o[1]; }), cur: ti,
       hint: 'What is behind the dock: one of 27 paintings, Glasshouse’s own background, a plain colour or a gradient.',
-      press: 'Press OK for ' + types[(ti + 1) % types.length][1], act: function () {
-        save({ wallpaper: { type: nt, value: nt === 'gallery' ? 'rotate' : nt === 'color' ? WALL_COLORS[0][0] : nt === 'gradient' ? GRADIENTS[0][0] : '' } });
-      } }];
+      press: 'Press OK for ' + types[(ti + 1) % types.length][1], act: function () { save({ wallpaper: wallFor(nt) }); } }];
     if (w.type === 'gallery') {
       var rot = w.value === 'rotate', p = painting(w.value);
       r.push({ label: 'Painting', value: rot ? 'A new one regularly' : 'Always the same', peek: ['A new one regularly', 'Always the same'], cur: rot ? 0 : 1,
@@ -320,21 +360,23 @@ body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:an
       value: (adj ? Math.round(adjusting.v * 100) : pct) + '%' + (adj ? bar(adjusting.v / 0.7) : ''),
       hint: 'Dims the picture so the clock and tiles stand out. 0% leaves it as it is.',
       press: adj ? 'Left and Right to change, OK when done' : 'Press OK to change' });
-    return r.concat(resetRows('background'));
+    return r;
   }
   function bar(f) { f = Math.max(0, Math.min(1, f)); return '<span class="bar"><i style="width:' + (f * 100) + '%"></i><b style="left:' + (f * 100) + '%"></b></span>'; }
 
   function gridView() { return { title: 'Paintings', grid: true, sel: Math.max(0, paintings.indexOf(painting(cfg.wallpaper.value))) }; }
 
-  function clockRows() { return clockOnly().concat(weatherRows(), resetRows('clock')); }
-  function clockOnly() {
+  function clockRows() {
     return [head('Clock'),
-      toggle('Clock', 'clock.show', 'The time over the picture.'),
-      choice('Where', 'clock.position', [['top-left', 'Top left'], ['top-center', 'Top'], ['top-right', 'Top right'], ['center', 'Centre'], ['bottom-right', 'Above the dock']], 'Where on the screen the clock sits.'),
+      toggle('Clock', 'clock.show', 'The time over the picture. Where it sits and how big is part of the Look (Look, Customise).'),
       choice('Format', 'clock.format', [['24', '24-hour'], ['12', '12-hour']], '13:00 or 1:00 PM.'),
+      toggle('Date', 'clock.date', 'The day and date under the time.')].concat(weatherRows());
+  }
+  function clockLayoutRows() {
+    return [head('Clock'),
+      choice('Where', 'clock.position', [['top-left', 'Top left'], ['top-center', 'Top'], ['top-right', 'Top right'], ['center', 'Centre'], ['bottom-right', 'Above the dock']], 'Where on the screen the clock sits.'),
       choice('Size', 'clock.size', [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large'], ['huge', 'Huge']], 'How big the clock is.'),
       toggle('Seconds', 'clock.seconds', 'Seconds after the minutes.'),
-      toggle('Date', 'clock.date', 'The day and date under the time.'),
       toggle('Greeting', 'greeting', '“Good evening” and the like, by the time of day.')];
   }
 
@@ -384,17 +426,18 @@ body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:an
   }
 
   function quietRows() {
-    var q = cfg.quiet;
     return [head('Quiet mode'),
       toggle('Quiet mode', 'quiet.on', 'After a pause on the Home screen, the dock steps aside and the picture dims, leaving the clock. Any button brings it back; that first press does nothing else.'),
-      choice('After', 'quiet.after', [[2, '2 minutes'], [5, '5 minutes'], [10, '10 minutes'], [30, '30 minutes']], 'How long the Home screen waits, with no button pressed, before it goes quiet.'),
-      toggle('Move the clock a little', 'quiet.shift', 'While quiet, the clock and date shift a few pixels each minute, so nothing stays in one place on an OLED screen.'),
-      head('Good to know'),
-      { label: 'Only on the Home screen', value: q.on ? 'After ' + q.after + ' min' : 'Off', hint: 'Quiet mode never starts over an app, in All apps or in these settings.' }].concat(resetRows('quiet'));
+      choice('After', 'quiet.after', [[1, '1 minute'], [2, '2 minutes'], [5, '5 minutes'], [10, '10 minutes'], [30, '30 minutes']], 'How long the Home screen waits, with no button pressed, before it goes quiet. It only starts on the Home screen, never over an app.'),
+      toggle('Keep the picture bright', 'quiet.art', 'While quiet, leave the picture as it is, with the painting’s title, like a picture frame. Off dims it.'),
+      toggle('Move the clock a little', 'quiet.shift', 'While quiet, the clock and date shift a few pixels each minute, so nothing stays in one place on an OLED screen.')];
   }
 
-  function glasshouseRows() {
-    var gh = D.glasshouseApp(cat.apps), k = D.kit(), r = [head('Glasshouse')];
+  function moreRows() {
+    var gh = D.glasshouseApp(cat.apps), k = D.kit(), r = [head('On a phone'),
+      { label: 'These settings on a phone', value: 'Scan the code', qr: phoneUrl(),
+        hint: 'The same settings in a phone’s browser, on the same Wi-Fi. Easier for typing, your own icons, and saving a copy of your settings.' },
+      head('Glasshouse')];
     if (gh && k) r.push({ label: 'Open Glasshouse', value: 'On the TV', hint: 'Glasshouse’s own settings on the TV: Home, apps, picture, privacy and the rest. Press Home to come back to the dock.',
       press: 'Press OK to open', act: function () { k.open('app', gh.id, function (err) { if (err) flash('Could not open Glasshouse', true); }); } });
     r.push({ label: 'Glasshouse dashboard', value: 'Scan the code', qr: dashUrl(),
@@ -405,16 +448,10 @@ body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:an
       { label: 'Apps LG keeps loaded', value: 'Apps tab', qr: dashUrl(), hint: 'In Glasshouse: Apps, Apps kept ready in the background.' },
       { label: 'LG’s background services', value: 'Apps tab', qr: dashUrl(), hint: 'In Glasshouse: Apps, Turn off background services.' },
       head('LG Home'),
-      { label: 'Getting to LG Home', value: 'Hold Home', hint: 'Hold the remote’s Home button to open LG’s own Home. A short press always comes back to the dock.' });
-    return r;
-  }
-
-  function aboutRows() {
-    return [head('On a phone'),
-      { label: 'These settings on a phone', value: 'Scan the code', qr: phoneUrl(),
-        hint: 'The same settings in a phone’s browser, on the same Wi-Fi. Easier for typing, your own icons, and saving a copy of your settings.' },
+      { label: 'Getting to LG Home', value: 'Hold Home', hint: 'Hold the remote’s Home button to open LG’s own Home. A short press always comes back to the dock.' },
       head('About'),
-      { label: 'Glasshouse Dock', value: esc(version ? 'Version ' + version : ''), hint: 'A Glasshouse custom launcher. Not part of Glasshouse itself.' }];
+      { label: 'Glasshouse Dock', value: esc(version ? 'Version ' + version : ''), hint: 'A Glasshouse custom launcher. Not part of Glasshouse itself.' });
+    return r;
   }
 
   /* the last rows of a section: put it back as it came, with a second OK to be sure */
@@ -429,9 +466,8 @@ body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:an
       } }];
   }
 
-  var TABS = [
-    { label: 'Dock', rows: dockRows }, { label: 'Look', rows: lookRows }, { label: 'Background', rows: bgRows },
-    { label: 'Clock & weather', rows: clockRows }, { label: 'Quiet', rows: quietRows }, { label: 'Glasshouse', rows: glasshouseRows }, { label: 'About', rows: aboutRows }];
+  var TABS = [{ label: 'Look', rows: looksRows }, { label: 'Dock', rows: dockRows }, { label: 'Clock & weather', rows: clockRows }, { label: 'More', rows: moreRows }];
+  var DOCK_TAB = 1;
   var tab = 0, stack = [], rows = [], adjusting = null, scroll = 0;
   function view() { return stack.length ? stack[stack.length - 1] : TABS[tab]; }
   function open(v) { stack.push(v); v.sel = v.sel || 0; scroll = 0; render(); }
@@ -637,7 +673,7 @@ body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:an
       tick();
       /* held OK on a tile, then "Colour, icon and more": straight to that tile */
       var m = /^#entry=(.+)$/.exec(location.hash), e = m && decodeURIComponent(m[1]);
-      if (e && dockEntries().indexOf(e) >= 0) { tab = 0; stack = [entryView(e)]; stack[0].sel = 2; }
+      if (e && dockEntries().indexOf(e) >= 0) { tab = DOCK_TAB; stack = [entryView(e)]; stack[0].sel = 2; }
       render();
     });
   });
