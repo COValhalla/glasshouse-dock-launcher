@@ -14,12 +14,24 @@
 
 - **Calm by default.** 27 public-domain paintings, from Van Gogh to Hokusai, one at a time or a new one every half hour. No ads, no rows of recommendations, nothing autoplaying.
 - **Quick.** The dock draws straight away from its last start and fades the picture in once it is ready. The paintings are 1080p, so the TV has a quarter of the pixels of 4K to decode. While an app is open, the dock stops completely.
+- **Five ready-made Looks.** Gallery, Frame, Clock, Glass and Big & simple, each a whole design in one press. Change any part of one afterwards, or put it back as it came.
 - **Yours.** Up to eight apps or HDMI inputs in any order, four styles, three sizes, your own icons and tile colours, a clock, the date, a greeting and the weather. Hold OK on a tile to move it or take it out.
 - **Quiet when you're not using it.** Leave the Home screen alone and the dock steps aside, the picture dims and the clock drifts a little, so nothing burns into an OLED.
 - **Safe to try.** Nothing in webOS or Glasshouse is changed. If the dock ever stops answering, Glasshouse puts LG's Home back by itself, and choosing LG Home in Glasshouse's dashboard undoes it in one click.
 - **At home in Glasshouse.** Its settings follow Glasshouse's own design, on the TV with the remote or on your phone.
 
-## Four looks
+## Five Looks, four tile styles
+
+A **Look** sets the tiles, the background, where the clock sits and quiet mode in one go. Your apps, their colours and icons, the weather and the clock's hours stay as they are.
+
+| Look | What it is |
+|---|---|
+| **Gallery** | The Apple TV feel: a new painting every half hour, colour tiles along the bottom, the clock in the corner. |
+| **Frame** | A picture frame. Small glass icons and a small clock; after a minute the dock steps aside and leaves the painting bright, with its title, until you press a button. |
+| **Clock** | A big clock, the date and a greeting in the middle of a dark gradient, with plain icons below. Calm at night, kind to OLED. |
+| **Glass** | Floating monochrome icons in the middle, over Glasshouse's background for the time of day. |
+| **Big & simple** | Large colour tiles with their names, on plain navy with a large clock. For guests and across the room. |
+
 
 Colour tiles take each app's colour, or one you pick. Glass and liquid glass let the painting through. Icons only keeps it minimal.
 
@@ -33,7 +45,7 @@ A painting, Glasshouse's own background for the time of day (including pictures 
 
 ## Settings on the TV, or on your phone
 
-On the TV, press Down on the dock, then Settings. Every setting is a row you change with the remote, and the panel on the right says what it does. Each section ends with **Reset this section**. The **Glasshouse** section opens Glasshouse's own settings on the TV, and under **About**, a QR code opens the same settings on your phone, laid out like Glasshouse's web dashboard. Changes show on the TV within a few seconds.
+On the TV, press Down on the dock, then Settings. There are four tabs: **Look** (the five Looks, three quick changes, and **Customise** for every detail), **Dock** (your apps), **Clock & weather**, and **More** (Glasshouse, and a QR code that opens the same settings on your phone, laid out like Glasshouse's web dashboard). Every setting is a row you change with the remote, and the panel on the right says what it does. If you change a Look, **Put back** returns it to how it came. Changes show on the TV within a few seconds.
 
 ![Dock settings on the TV, in the layout of Glasshouse's TV dashboard](docs/images/settings-tv.jpg)
 
@@ -119,7 +131,7 @@ Where the old dock's features went:
 - **Weather:** today's high and low for a city you choose, in °C or °F.
 - **Quiet mode** (off until you switch it on): after 2, 5, 10 or 30 minutes with no button pressed on the Home screen, the dock hides, the picture dims, and the clock and date move a few pixels each minute. The first press only wakes it.
 - **Getting around:** Left and Right wrap round; Down for Settings and All apps; Back for recent apps; hold OK for a tile's or app's menu; a long press of Home for LG Home; the Magic Remote's pointer.
-- **Settings:** on the TV with the remote, or on a phone at `http://<tv-ip>:8080/home/launcher/settings.html`, both in Glasshouse's own design, including its light theme on the phone. Sections: Dock, Look, Background, Clock & weather, Quiet, Glasshouse and About, each with its own reset. The phone can save your settings to a file and load them again, for a backup or a second TV.
+- **Settings:** on the TV with the remote, or on a phone at `http://<tv-ip>:8080/home/launcher/settings.html`, both in Glasshouse's own design, including its light theme on the phone. On the TV: Look (with Customise), Dock, Clock & weather and More. On the phone: Look, with a drawing of each Look, then Dock, Background, Clock & weather, Quiet, Glasshouse and About. The phone can save your settings to a file and load them again, for a backup or a second TV.
 
 ## Development
 

@@ -89,8 +89,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
 /* quiet mode: after a pause the dock steps aside and the picture dims; the clock may drift a little (OLED) */
 #quietShade{position:absolute;top:0;right:0;bottom:0;left:0;background:#000;opacity:0;pointer-events:none;z-index:1;transition:opacity 1.6s ease}
 #dockwrap,#hint,#caption{transition:opacity .8s ease,transform .35s ease,bottom .35s}
-.quiet #dockwrap,.quiet #row2,.quiet #hint,.quiet #caption{opacity:0!important;pointer-events:none}
+.quiet #dockwrap,.quiet #row2,.quiet #hint,.quiet:not(.art) #caption{opacity:0!important;pointer-events:none}
 .quiet #quietShade{opacity:.45}
+/* the Frame look: while quiet the painting stays as it is, with its title, like a picture frame */
+.quiet.art #quietShade{opacity:0}
 #widgets{transition:transform 4s ease}
 
 /* the long-press menu (hold OK on a tile or in All apps) */
@@ -235,7 +237,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
   function render() {
     var root = document.documentElement;
     root.className = ['st-' + cfg.style, 's-' + cfg.size, cfg.bar ? 'bar' : '', cfg.labels === true ? 'labels' : cfg.labels === 'focus' ? 'labels-focus' : '',
-      cfg.hint ? '' : 'nohint', 'pos-' + cfg.position, mode === 'down' ? 'down' : '', quiet ? 'quiet' : ''].join(' ');
+      cfg.hint ? '' : 'nohint', 'pos-' + cfg.position, mode === 'down' ? 'down' : '', quiet ? 'quiet' : '', cfg.quiet.art ? 'art' : ''].join(' ');
     root.style.setProperty('--accent', cfg.accent);
 
     dock = (cfg.apps.length ? cfg.apps : defaultApps()).map(describe).filter(Boolean);

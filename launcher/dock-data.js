@@ -16,6 +16,7 @@
   var KEY = 'dock';
 
   var DEFAULTS = {
+    look: 'gallery',          // the Look last chosen (LOOKS below); the settings it sets can still be changed one by one
     apps: [],                 // "app:<id>" or "dev:<id>", up to 8; empty = the first six apps
     row2: ['dock:settings', 'dock:allapps'],   // LG Home left the Down row in 1.2: a long press of Home opens it
     style: 'tiles',           // tiles | glass | liquid | clear
@@ -32,14 +33,56 @@
     weather: { show: false, place: '', lat: null, lon: null, units: 'c' },
     greeting: false,
     hint: true,
-    quiet: { on: false, after: 5, shift: true }   // hide the dock and dim after a pause; shift: move the clock a little (OLED)
+    quiet: { on: false, after: 5, shift: true, art: false }   // hide the dock and dim after a pause; shift: move the clock a little (OLED); art: keep the picture bright
   };
+
+  /*
+   * Looks: ready-made designs, each a set of the settings that decide how the
+   * Home screen looks. Choosing one sets those and nothing else: the apps in
+   * the dock, their colours and icons, the clock's 12/24 hours, whether it
+   * shows, and the weather stay as they are. Gallery is the defaults.
+   */
+  var LOOKS = [
+    { id: 'gallery', name: 'Gallery',
+      blurb: 'The Apple TV feel: a painting, a new one every half hour, with a row of colour tiles along the bottom and the clock in the corner.',
+      set: { style: 'tiles', size: 'medium', position: 'bottom', bar: true, labels: false, accent: '#ffffff', hint: true,
+        wallpaper: { type: 'gallery', value: 'rotate', every: 30, caption: true }, dim: 0.15,
+        clock: { position: 'top-right', size: 'medium', seconds: false, date: true }, greeting: false,
+        quiet: { on: false, after: 5, shift: true, art: false } } },
+    { id: 'frame', name: 'Frame',
+      blurb: 'The TV as a picture frame. Small glass icons, a small clock, and after a minute the dock steps aside and leaves the painting, bright and titled, until you press a button.',
+      set: { style: 'glass', size: 'small', position: 'bottom', bar: false, labels: 'focus', accent: '#ffffff', hint: false,
+        wallpaper: { type: 'gallery', value: 'rotate', every: 60, caption: true }, dim: 0,
+        clock: { position: 'top-right', size: 'small', seconds: false, date: false }, greeting: false,
+        quiet: { on: true, after: 1, shift: true, art: true } } },
+    { id: 'clock', name: 'Clock',
+      blurb: 'A big clock and the date in the middle of a dark gradient, with a greeting and plain icons below. Calm at night and kind to OLED screens.',
+      set: { style: 'clear', size: 'small', position: 'bottom', bar: false, labels: 'focus', accent: '#ffffff', hint: false,
+        wallpaper: { type: 'gradient', value: 'dusk', every: 30, caption: false }, dim: 0,
+        clock: { position: 'center', size: 'huge', seconds: false, date: true }, greeting: true,
+        quiet: { on: true, after: 5, shift: true, art: false } } },
+    { id: 'glass', name: 'Glass',
+      blurb: 'Floating, monochrome icons in the middle of the screen over Glasshouse’s background for the time of day, with the clock above.',
+      set: { style: 'liquid', size: 'medium', position: 'middle', bar: false, labels: 'focus', accent: '#ffffff', hint: true,
+        wallpaper: { type: 'glasshouse', value: '', every: 30, caption: false }, dim: 0.2,
+        clock: { position: 'top-center', size: 'large', seconds: false, date: true }, greeting: false,
+        quiet: { on: false, after: 5, shift: true, art: false } } },
+    { id: 'big', name: 'Big & simple',
+      blurb: 'Large colour tiles with their names always shown, on a plain navy background with a large clock. Easy for guests and from across the room.',
+      set: { style: 'tiles', size: 'large', position: 'bottom', bar: false, labels: true, accent: '#ffd54a', hint: true,
+        wallpaper: { type: 'color', value: '#14213d', every: 30, caption: false }, dim: 0,
+        clock: { position: 'top-right', size: 'large', seconds: false, date: true }, greeting: true,
+        quiet: { on: false, after: 5, shift: true, art: false } } }
+  ];
+  var LOOK_IDS = LOOKS.map(function (l) { return l.id; });
+  function lookOf(id) { for (var i = 0; i < LOOKS.length; i++) if (LOOKS[i].id === id) return LOOKS[i]; return LOOKS[0]; }
 
   /* What each settings section owns, for "Reset this section". The weather's
      city is kept: it took typing to choose. */
   var SECTIONS = {
+    look: null,               // every setting a Look owns: reset means "put the Look back"
     dock: ['apps', 'tileColors', 'icons'],
-    look: ['style', 'size', 'position', 'bar', 'labels', 'accent', 'hint'],
+    tiles: ['style', 'size', 'position', 'bar', 'labels', 'accent', 'hint'],
     background: ['wallpaper', 'dim'],
     clock: ['clock', 'greeting', 'weather'],
     quiet: ['quiet']
@@ -70,6 +113,7 @@
   /* Everything read or saved is checked against what the dock can draw. */
   function clean(c) {
     var o = merge(DEFAULTS, c || {});
+    o.look = oneOf(o.look, LOOK_IDS, 'gallery');
     o.apps = entries(o.apps, 8);
     o.row2 = entries(o.row2, 6).filter(function (e) { return e !== 'dock:lghome'; });
     o.style = oneOf(o.style, ['tiles', 'glass', 'liquid', 'clear'], 'tiles');
@@ -108,7 +152,7 @@
       units: oneOf(w2.units, ['c', 'f'], 'c')
     };
     var q = o.quiet || {};
-    o.quiet = { on: !!q.on, after: [2, 5, 10, 30].indexOf(Number(q.after)) >= 0 ? Number(q.after) : 5, shift: q.shift !== false };
+    o.quiet = { on: !!q.on, after: [1, 2, 5, 10, 30].indexOf(Number(q.after)) >= 0 ? Number(q.after) : 5, shift: q.shift !== false, art: !!q.art };
     return o;
   }
 
@@ -169,10 +213,39 @@
     });
   }
 
-  /* config with one section put back to the defaults */
+  /* config with a Look chosen: its settings set, everything else kept */
+  function applyLook(c, id) {
+    var look = lookOf(id), out = clone(c);
+    out.look = look.id;
+    Object.keys(look.set).forEach(function (k) {
+      var v = look.set[k];
+      out[k] = v && typeof v === 'object' && out[k] && typeof out[k] === 'object' ? merge(out[k], v) : clone(v);
+    });
+    return clean(out);
+  }
+
+  /* true when a setting the chosen Look owns has been changed since */
+  function same(a, b) {
+    if (a && b && typeof a === 'object' && typeof b === 'object') {
+      for (var k in a) if (a.hasOwnProperty(k) && !same(a[k], b[k])) return false;
+      return true;
+    }
+    return a === b;
+  }
+  function lookChanged(c) {
+    var set = lookOf(c.look).set;
+    for (var k in set) if (set.hasOwnProperty(k) && !same(set[k], c[k])) return true;
+    return false;
+  }
+
+  /* config with one section put back as it came: as the chosen Look has it, or else the defaults */
   function resetSection(c, name) {
-    var out = clone(c), keys = SECTIONS[name] || [];
-    keys.forEach(function (k) { out[k] = clone(DEFAULTS[k]); });
+    if (name === 'look') return applyLook(c, c.look);
+    var out = clone(c), keys = SECTIONS[name] || [], set = lookOf(c.look).set;
+    keys.forEach(function (k) {
+      var v = set[k];
+      out[k] = v === undefined ? clone(DEFAULTS[k]) : v && typeof v === 'object' ? merge(DEFAULTS[k], v) : clone(v);
+    });
     if (name === 'clock' && c.weather) { out.weather.place = c.weather.place; out.weather.lat = c.weather.lat; out.weather.lon = c.weather.lon; }
     return clean(out);
   }
@@ -188,6 +261,10 @@
   var DockData = {
     DEFAULTS: DEFAULTS,
     SECTIONS: SECTIONS,
+    LOOKS: LOOKS,
+    lookOf: lookOf,
+    applyLook: applyLook,
+    lookChanged: lookChanged,
     clean: clean,
     resetSection: resetSection,
     glasshouseApp: glasshouseApp,
