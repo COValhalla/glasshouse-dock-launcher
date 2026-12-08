@@ -29,7 +29,7 @@ body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:an
 
 #tabs{display:-webkit-flex;display:flex;-webkit-align-items:baseline;align-items:baseline;-webkit-flex:0 0 auto;flex:0 0 auto;
   margin:-1.2vh 4vw 3.2vh 0;padding:1.2vh 0;white-space:nowrap;overflow:hidden}
-.tab{display:inline-block;font-size:4.2vh;line-height:1;letter-spacing:.01em;color:rgba(255,255,255,.5);transition:color .22s ease;
+.tab{display:inline-block;font-size:4.2vh;line-height:1;letter-spacing:.01em;color:rgba(255,255,255,.5);
   -webkit-flex:0 0 auto;flex:0 0 auto;padding-right:2.8vw;cursor:pointer}
 .tab:last-child{padding-right:0}
 /* a hidden bold copy sets each tab's width, so bolding the selected one moves nothing */
@@ -38,11 +38,13 @@ body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:an
 
 #main{-webkit-flex:1 1 auto;flex:1 1 auto;display:-webkit-flex;display:flex;overflow:hidden;padding-right:4vw;min-height:0}
 #list{-webkit-flex:1 1 62%;flex:1 1 62%;overflow:hidden;position:relative}
-#rows{position:absolute;left:0;right:0;top:0;-webkit-transition:-webkit-transform .28s cubic-bezier(.4,0,.2,1);transition:transform .28s cubic-bezier(.4,0,.2,1)}
+/* Only the list's slide is animated. Every frame of a fade here recomposites the whole screen, the shrunk
+   dock behind included: on a webOS 10 TV (one-core Mali-G57) a row move cost 0.22 GPU-thread s with fades */
+#rows{position:absolute;left:0;right:0;top:0;-webkit-transition:-webkit-transform .2s cubic-bezier(.4,0,.2,1);transition:transform .2s cubic-bezier(.4,0,.2,1)}
 
 /* the selected row's explainer */
 #hint{-webkit-flex:0 0 31%;flex:0 0 31%;margin-left:2.6vw;-webkit-align-self:center;align-self:center;border-left:1px solid rgba(255,255,255,.14);
-  padding-left:2.4vw;opacity:0;transition:opacity .22s ease}
+  padding-left:2.4vw;opacity:0}
 #hint.on{opacity:1}
 .h-title{font-weight:600;font-size:3.4vh;line-height:1.15;margin-bottom:1.6vh}
 .h-body{font-size:2.1vh;line-height:1.65;color:rgba(255,255,255,.68)}
@@ -61,7 +63,7 @@ body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:an
    larger; the rest recede. The right padding is the scroll arrows' lane. */
 .row{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;
   height:7.6vh;padding-right:3.4vw;opacity:.55;cursor:pointer;
-  transition:opacity .22s ease,transform .22s ease;-webkit-transform-origin:left center;transform-origin:left center}
+  -webkit-transform-origin:left center;transform-origin:left center}
 .row.sel{opacity:1;-webkit-transform:scale(1.03);transform:scale(1.03)}
 .lbl{font-weight:400;font-size:3.1vh;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;-webkit-flex:1 1 auto;flex:1 1 auto}
 .val{font-size:3.1vh;color:rgba(255,255,255,.75);text-align:right;white-space:nowrap;padding-left:2vw;-webkit-flex:0 0 auto;flex:0 0 auto}
@@ -73,7 +75,7 @@ body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:an
 .val.opens::after{content:'\203A';display:inline-block;margin-left:1.1vw}
 .row.back .lbl span.arrow{margin-right:1.1vw}
 /* the gutter dot: rows OK changes, green on the selected one */
-.lbl::before{content:'';display:inline-block;width:.9vh;height:.9vh;border-radius:50%;margin-right:1.6vh;vertical-align:middle;background:transparent;transition:background .22s ease}
+.lbl::before{content:'';display:inline-block;width:.9vh;height:.9vh;border-radius:50%;margin-right:1.6vh;vertical-align:middle;background:transparent}
 .row.doable .lbl::before{background:rgba(255,255,255,.45)}
 .row.doable.sel .lbl::before{background:#1ec15f}
 .row.head{height:5.4vh;opacity:1;-webkit-transform:none;transform:none;cursor:default;-webkit-align-items:flex-end;align-items:flex-end;padding-bottom:.6vh}
@@ -94,14 +96,14 @@ body{font-family:'Manrope',Arial,sans-serif;color:#fff;-webkit-font-smoothing:an
 .row.sel .val input{border-bottom-color:#1ec15f}
 
 /* the paintings, as a grid of their own */
-#grid{position:absolute;left:0;right:0;top:0;-webkit-transition:-webkit-transform .28s cubic-bezier(.4,0,.2,1);transition:transform .28s cubic-bezier(.4,0,.2,1);font-size:0}
+#grid{position:absolute;left:0;right:0;top:0;-webkit-transition:-webkit-transform .2s cubic-bezier(.4,0,.2,1);transition:transform .2s cubic-bezier(.4,0,.2,1);font-size:0}
 #grid .th{display:inline-block;position:relative;width:22vh;height:12.4vh;margin:0 1.6vh 1.6vh 0;border-radius:.8vh;overflow:hidden;
-  background:rgba(255,255,255,.08);opacity:.55;cursor:pointer;transition:opacity .22s ease,transform .22s ease}
+  background:rgba(255,255,255,.08);opacity:.55;cursor:pointer}
 #grid .th img{width:100%;height:100%;object-fit:cover;display:block}
 #grid .th.sel{opacity:1;-webkit-transform:scale(1.06);transform:scale(1.06);box-shadow:0 0 0 .4vh #fff}
 #grid .th.cur::after{content:'';position:absolute;right:1vh;bottom:1vh;width:1.4vh;height:1.4vh;border-radius:50%;background:#1ec15f;box-shadow:0 0 0 .3vh #000}
 
-.more{position:absolute;right:0;font-size:2.4vh;color:rgba(255,255,255,.5);opacity:0;transition:opacity .2s;pointer-events:none}
+.more{position:absolute;right:0;font-size:2.4vh;color:rgba(255,255,255,.5);opacity:0;pointer-events:none}
 .more.on{opacity:1}
 #moreUp{top:0}
 #moreDown{bottom:0}
@@ -185,7 +187,7 @@ html.peek,html.peek body{background:transparent}
   function save(change, said) {
     if (loadFailed) return flash('Not saved: Glasshouse did not answer. Reopen settings and try again.', true);
     cfg = withChange(change);
-    trying = false;
+    trying = false; clearTimeout(tryTimer);
     dockDo('show', cfg, true);
     render();
     D.save(cfg, function (err) { flash(err ? 'Could not save: ' + err.message : said || 'Saved', !!err); });
@@ -197,9 +199,13 @@ html.peek,html.peek body{background:transparent}
     return false;
   }
   /* A Look or a picture under the highlight is shown on the dock before OK;
-     moving on, or Back, puts the saved settings back. */
-  var trying = false;
-  function tryOn(c) {
+     moving on, or Back, puts the saved settings back. A highlight passing over
+     rows (later) waits until it stops, rather than loading and drawing a
+     full-size picture at every row on the way. */
+  var trying = false, tryTimer = 0;
+  function tryOn(c, later) {
+    clearTimeout(tryTimer);
+    if (c && later) { tryTimer = setTimeout(function () { tryOn(c); }, 250); return; }
     if (c) { trying = true; dockDo('show', c, false); }
     else if (trying) { trying = false; dockDo('show', cfg, false); }
   }
@@ -573,7 +579,7 @@ html.peek,html.peek body{background:transparent}
     if (q) { if (r && r.input) q.focus(); else q.blur(); }
     if (el) follow(el.offsetTop, el.offsetHeight, $('rows'));
     hint(r);
-    tryOn(r && r.tryIt ? withChange(r.tryIt()) : null);
+    tryOn(r && r.tryIt ? withChange(r.tryIt()) : null, true);
   }
   /* keep the selection clear of the list's edges, the way Glasshouse's rows move */
   function follow(top, h, box) {
@@ -618,7 +624,7 @@ html.peek,html.peek body{background:transparent}
     follow(els[i].offsetTop, els[i].offsetHeight, $('grid'));
     var p = shelf()[i];
     hint({ label: p.title, hint: p.artist + '.', press: p.id === cfg.wallpaper.value ? 'Showing now. Back to return' : 'Press OK to use this picture', act: true });
-    tryOn(p.id === cfg.wallpaper.value ? null : withChange({ wallpaper: { type: 'gallery', value: p.id } }));
+    tryOn(p.id === cfg.wallpaper.value ? null : withChange({ wallpaper: { type: 'gallery', value: p.id } }), true);
   }
   /* the thumbnail on the line above or below, nearest across */
   function gridStep(d) {

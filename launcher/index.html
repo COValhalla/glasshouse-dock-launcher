@@ -14,8 +14,11 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080b12;col
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outline:none;padding:0}
 /* everything the Home screen shows; settings on the TV shrink it to a live preview beside them (.peek) */
 #scene{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden;-webkit-transform-origin:0 0;transform-origin:0 0;
-  -webkit-transition:-webkit-transform .35s cubic-bezier(.4,0,.2,1),border-radius .35s;transition:transform .35s cubic-bezier(.4,0,.2,1),border-radius .35s}
-.peek #scene{-webkit-transform:translate(48vw,19vh) scale(.46);transform:translate(48vw,19vh) scale(.46);border-radius:24px}
+  -webkit-transition:-webkit-transform .35s cubic-bezier(.4,0,.2,1);transition:transform .35s cubic-bezier(.4,0,.2,1)}
+.peek #scene{-webkit-transform:translate(48vw,19vh) scale(.46);transform:translate(48vw,19vh) scale(.46)}
+/* Each frame of a fade in the shrunk scene recomposites the whole screen under the settings page: on a
+   webOS 10 TV with a one-core Mali-G57 a Look preview cost 0.8 CPU-s with them, so previews change at once */
+.peek #scene *{-webkit-transition:none!important;transition:none!important}
 #walls{position:absolute;top:0;right:0;bottom:0;left:0;z-index:0;overflow:hidden}
 .wall{position:absolute;top:-1%;right:-1%;bottom:-1%;left:-1%;background:#080b12 center/cover no-repeat;opacity:0;transition:opacity .5s ease}
 .wall.on{opacity:1}
@@ -45,7 +48,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
 .pos-middle #dockwrap{bottom:40%}
 #dock{display:flex;gap:var(--gap);padding:var(--pad);border-radius:calc(var(--r) + var(--pad));max-width:86%}
 .bar #dock{background:rgba(218,222,232,.28);border:1px solid rgba(255,255,255,.22);box-shadow:0 20px 70px rgba(0,0,0,.3);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px)}
-.tile{position:relative;flex:0 0 var(--w);width:var(--w);height:var(--h);border-radius:var(--r);display:flex;align-items:center;justify-content:center;transition:transform .16s ease,box-shadow .16s ease}
+.tile{position:relative;flex:0 0 var(--w);width:var(--w);height:var(--h);border-radius:var(--r);display:flex;align-items:center;justify-content:center;transition:transform .16s ease}
 .tile img{width:var(--icon);height:var(--icon);object-fit:contain;border-radius:calc(var(--r) * .7);pointer-events:none}
 .tile .svg{width:46%;height:46%;display:block}
 .tile .txt{font-size:calc(var(--h) * .16);font-weight:600;text-align:center;padding:0 8px;line-height:1.15}
@@ -81,7 +84,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
 .down #row2{opacity:1;transform:none;pointer-events:auto}
 .down #dockwrap{transform:translateY(-210px)}
 .down #hint{opacity:0}
-.r2{width:220px;height:130px;border-radius:20px;background:rgba(30,34,44,.72);border:1px solid rgba(255,255,255,.16);font-size:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:transform .16s,box-shadow .16s}
+.r2{width:220px;height:130px;border-radius:20px;background:rgba(30,34,44,.72);border:1px solid rgba(255,255,255,.16);font-size:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:transform .16s}
 .bar .r2{-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 .r2 svg,.r2 img{width:46px;height:46px;object-fit:contain}
 .r2.focus{transform:scale(1.07);box-shadow:0 0 0 4px var(--accent)}
@@ -117,14 +120,14 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
 .sheet.open{display:block}
 .sheet h1{font-size:38px;font-weight:600;margin:0 0 34px}
 #grid{display:flex;flex-wrap:wrap;gap:26px;align-content:flex-start;height:calc(100% - 80px);overflow:hidden}
-.g{width:200px;height:170px;border-radius:20px;background:rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:19px;padding:0 10px;text-align:center;transition:transform .14s,box-shadow .14s}
+.g{width:200px;height:170px;border-radius:20px;background:rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:19px;padding:0 10px;text-align:center;transition:transform .14s}
 .g img{width:86px;height:86px;object-fit:contain}
 .g .ph{width:86px;height:86px;border-radius:20px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:600}
 .g span{max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .g.focus{transform:scale(1.07);box-shadow:0 0 0 4px var(--accent);background:rgba(255,255,255,.16)}
 #recents{top:auto;right:0;bottom:0;left:0;height:38%;padding:30px 70px;border-radius:28px 28px 0 0}
 #recentRow{display:flex;gap:22px}
-.rc{flex:0 0 270px;height:220px;border-radius:18px;overflow:hidden;background:#232936;font-size:20px;transition:transform .14s,box-shadow .14s}
+.rc{flex:0 0 270px;height:220px;border-radius:18px;overflow:hidden;background:#232936;font-size:20px;transition:transform .14s}
 .rc img{display:block;width:270px;height:152px;object-fit:cover;background:#11151e}
 .rc div{padding:16px 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rc.focus{transform:scale(1.05);box-shadow:0 0 0 4px var(--accent)}
@@ -336,7 +339,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
     paint(el);
     el.style.zIndex = '1'; old.style.zIndex = '0';
     el.className = 'wall on';
-    setTimeout(function () { if (wallSrc === key) old.className = 'wall'; }, 520);
+    /* let go of the old picture too, or two full-screen bitmaps stay decoded */
+    setTimeout(function () { if (wallSrc === key) { old.className = 'wall'; old.style.background = ''; old.style.backgroundImage = ''; } }, 520);
     wallTop = next;
   }
   function showPicture(src, p, gen) {
