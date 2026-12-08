@@ -4,6 +4,7 @@ A stand-in for Glasshouse, to try the launcher in a computer's browser.
 
     python3 dev/mock_server.py [--tv <tv-ip>] [--port 8765] [--kit PATH]
                                [--store PATH] [--only ID,ID,...]
+                               [--wallpaper FILE]
 
 Serves launcher/ at /home/launcher/ with Glasshouse's real home-kit.js added
 to the start page, as Glasshouse does: from --kit (a Glasshouse checkout's
@@ -17,7 +18,8 @@ Without --tv, a small built-in app list is used. Query ?covered=1 on
 
 For screenshots: --store keeps settings in another file (dev/demo/store.json
 holds the README's), and --only leaves just the listed apps and inputs in the
-TV's list, so nothing else installed on it shows.
+TV's list, so nothing else installed on it shows. --wallpaper stands in for
+Glasshouse's background (the Glass look's) when the TV has none uploaded.
 """
 import argparse, json, os, re, sys, urllib.request, urllib.error
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -133,6 +135,8 @@ class H(BaseHTTPRequestHandler):
             return self.send(200, {'ok': True, 'values': read_store()})
         if p in ('/api/home/icon', '/api/home/wallpaper', '/api/dock/config'):
             data, ctype = tv_get(self.path)
+            if not data and p == '/api/home/wallpaper' and ARGS.wallpaper:
+                data, ctype = open(ARGS.wallpaper, 'rb').read(), 'image/jpeg'
             return self.send(200, data, ctype) if data else self.send(404, {'ok': False, 'error': 'not found'})
         if p == '/api/home/recents':
             return self.send(200, {'ok': True, 'apps': [{'id': 'youtube.leanback.v4', 'title': 'YouTube'}]})
@@ -173,6 +177,7 @@ if __name__ == '__main__':
     ap.add_argument('--kit', default=os.path.expanduser('~/code/glasshouse/server/assets/home-kit.js'))
     ap.add_argument('--store', default=STORE)
     ap.add_argument('--only', default='')
+    ap.add_argument('--wallpaper', default='')
     ARGS = ap.parse_args()
     STORE = os.path.abspath(ARGS.store)
     print('http://localhost:%d/home/launcher/  (TV: %s)' % (ARGS.port, ARGS.tv or 'none, built-in app list'), flush=True)
