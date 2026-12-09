@@ -4,6 +4,7 @@
 launcher/index.html        the dock: Glasshouse adds /assets/home-kit.js to it;
                            ?preview=1 is the phone settings' live preview
 launcher/settings-tv.html  settings on the TV, in a frame over the dock, which shrinks beside them
+                           (loaded ahead, hidden, and handed the dock's settings and apps when opened)
 launcher/settings.html     settings on a phone or computer
 launcher/dock-data.js      the Looks, the collections, settings defaults and checks, storage, the app list
 launcher/gallery/          the pictures at 1080p, thumbnails, gallery.json, CREDITS.md
