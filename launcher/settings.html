@@ -317,7 +317,7 @@ input::placeholder{color:var(--w60)}
   function choiceRow(t, d, key, opts) { return row(t, d, seg(key, opts), opts.length > 2); }
   function toggleRow(t, d, key) { return row(t, d, pill(key)).replace('<div class="row">', '<div class="row tight">'); }
   function resetRow(name) {
-    return grp('Start again') + row('Reset this section', name === 'dock' ? 'Back to the first six apps, with their own colours and icons.' :
+    return grp('Start again') + row('Reset this section', name === 'dock' ? 'Back to the first six apps, with their own colours and icons, and All apps as it came.' :
       name === 'clock' ? 'Back to how it came. The weather’s city is kept.' : 'Back to how it came. Other sections stay as they are.',
       '<button type="button" class="bad" data-reset="' + name + '">Reset</button>');
   }
@@ -355,6 +355,8 @@ input::placeholder{color:var(--w60)}
       (ins.length ? '<optgroup label="Inputs">' + ins.map(function (d) { return '<option value="dev:' + esc(d.id) + '">' + esc(d.title) + '</option>'; }).join('') + '</optgroup>' : '') +
       '</select>');
     h += '<div class="note"><b>On the TV:</b> hold OK on a tile to move it or take it out, or on an app in All apps to add it to the dock.</div>';
+    h += grp('All apps') +
+      choiceRow('Order', 'A to Z, or as the apps are arranged on Glasshouse’s Home tab. Apps put in More apps there come last, under their own heading.', 'allApps.order', [['az', 'A to Z'], ['glasshouse', 'As in Glasshouse']]);
     return h + resetRow('dock');
   }
   function colorName(c) { for (var i = 0; i < TILE_COLORS.length; i++) if (TILE_COLORS[i][0] === c) return TILE_COLORS[i][1]; return c; }
