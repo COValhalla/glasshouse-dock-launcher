@@ -45,7 +45,7 @@ Change anything a Look sets and it shows as **Yours**; **Put back** returns it t
 
 ## Settings
 
-On the TV, press Down, then **Settings**. On a phone, scan the QR code under **More**, or open `http://<tv-ip>:8080/home/launcher/settings.html`. Both have the same four tabs: **Look**, **Dock** (your apps and inputs, their order, icons and colours), **Clock & weather**, and **More**.
+On the TV, press Down, then **Settings**. On a phone, scan the QR code under **More**, or open `http://<tv-ip>:8080/home/launcher/settings.html`. Both have the same four tabs: **Look**, **Dock** (your apps and inputs, their order, icons and colours, and how All apps is ordered), **Clock & weather**, and **More**.
 
 The screen itself is shown as you change things. On the TV, highlighting a Look or a picture shows it before you press OK, and Back puts yours back.
 
@@ -63,7 +63,8 @@ Beyond the Looks you can pick four tile styles and three sizes, the background (
 |---|---|
 | Left, Right, OK | Move along the dock and open an app or input. |
 | Hold OK on a tile | Move it, or take it out of the dock. |
-| Down | Settings, and All apps (hold OK on an app there to add it). |
+| Down | Settings, and All apps: the apps you opened last, then the rest A to Z. Hold OK on an app there to add it to the dock. |
+| CH + and CH − | A page at a time in All apps. |
 | Back | Recent apps. |
 | Hold Home | LG's own Home screen. |
 

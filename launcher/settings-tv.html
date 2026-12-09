@@ -281,6 +281,10 @@ html.peek,html.peek body{background:transparent}
       hint: 'Any app or HDMI input that Glasshouse shows. The dock holds eight.', press: 'Press OK to choose', act: function () { open(addView()); } });
     r.push(head('Shortcut'));
     r.push({ label: 'Hold OK on a tile', value: 'Move or take out', hint: 'On the dock, hold OK on a tile to move it or take it out without coming here. In All apps, hold OK on an app to add it to the dock.' });
+    r.push(head('All apps'));
+    r.push(choice('Order', 'allApps.order', [['az', 'A to Z'], ['glasshouse', 'As in Glasshouse']],
+      'A to Z, or as the apps are arranged on Glasshouse’s Home tab. Apps put in More apps there come last, under their own heading. CH + and CH − move a page at a time.'));
+    r.push(toggle('Recently opened', 'allApps.recent', 'A row at the top of All apps with the apps last opened from the Home screen.'));
     return r.concat(resetRows('dock'));
   }
 
@@ -523,7 +527,7 @@ html.peek,html.peek body{background:transparent}
   function resetRows(name) {
     var on = armed === name;
     return [head('Start again'), { label: 'Reset this section', value: on ? 'Press OK again' : '', cls: on ? 'on' : '',
-      hint: name === 'dock' ? 'Back to the first six apps, with their own colours and icons.' : name === 'clock' ? 'Back to how it came. The weather’s city is kept.' : 'Back to how it came. Other sections stay as they are.',
+      hint: name === 'dock' ? 'Back to the first six apps, with their own colours and icons, and All apps as it came.' : name === 'clock' ? 'Back to how it came. The weather’s city is kept.' : 'Back to how it came. Other sections stay as they are.',
       press: on ? 'Press OK again to reset' : 'Press OK, then OK again', act: function () {
         if (armed !== name) { armed = name; return render(); }
         armed = ''; save(D.resetSection(cfg, name), 'Reset');

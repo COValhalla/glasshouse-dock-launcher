@@ -119,12 +119,30 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
 .sheet{position:absolute;top:0;right:0;bottom:0;left:0;background:rgba(8,10,16,.94);z-index:20;padding:80px 110px;display:none;overflow:hidden}
 .sheet.open{display:block}
 .sheet h1{font-size:38px;font-weight:600;margin:0 0 34px}
-#grid{display:flex;flex-wrap:wrap;gap:26px;align-content:flex-start;height:calc(100% - 80px);overflow:hidden}
-.g{width:200px;height:170px;border-radius:20px;background:rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:19px;padding:0 10px;text-align:center;transition:transform .14s}
+/* All apps stays laid out while closed, so it opens at once with its icons already decoded */
+#apps{display:block;visibility:hidden}
+#apps.open{visibility:visible}
+#apps h1 small{float:right;font-size:21px;font-weight:400;opacity:.55;margin-top:14px}
+#apps h1 small i,.g.in::after{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+#apps h1 small i{margin:0 8px 1px 0}
+/* The window onto the apps, which move up and down inside it on the GPU. The inset leaves room
+   for the selected app, which grows 7% and gets a 4px ring, so its edges are never cut. */
+#grid{position:relative;height:calc(100% - 80px);overflow:hidden}
+#gridIn{position:relative;margin:0 auto;padding:24px 0;-webkit-transition:-webkit-transform .22s ease;transition:transform .22s ease}
+.gsec{font-size:21px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;opacity:.5;margin:6px 0 18px}
+.grow{display:flex;gap:26px;margin-bottom:26px}
+.grow+.gsec{margin-top:24px}
+.g{position:relative;flex:0 0 200px;width:200px;height:170px;border-radius:20px;background:rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:19px;padding:0 10px;text-align:center;transition:transform .14s}
 .g img{width:86px;height:86px;object-fit:contain}
 .g .ph{width:86px;height:86px;border-radius:20px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:600}
 .g span{max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.g.focus{transform:scale(1.07);box-shadow:0 0 0 4px var(--accent);background:rgba(255,255,255,.16)}
+.g.focus{transform:scale(1.07);background:rgba(255,255,255,.16)}
+.g.in::after{content:'';position:absolute;top:14px;right:14px}
+/* one ring that slides to the selected app, the size of it grown, rather than a shadow drawn on each */
+#ring{position:absolute;left:0;top:0;width:214px;height:182px;margin:-6px 0 0 -7px;border-radius:21px;box-shadow:0 0 0 4px var(--accent);pointer-events:none;opacity:0;
+  -webkit-transition:-webkit-transform .16s ease;transition:transform .16s ease}
+#apps.open #ring{opacity:1}
+.still,.still #ring{-webkit-transition:none!important;transition:none!important}
 #recents{top:auto;right:0;bottom:0;left:0;height:38%;padding:30px 70px;border-radius:28px 28px 0 0}
 #recentRow{display:flex;gap:22px}
 .rc{flex:0 0 270px;height:220px;border-radius:18px;overflow:hidden;background:#232936;font-size:20px;transition:transform .14s}
@@ -141,7 +159,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
 .nogap #dock>*+*{margin-left:var(--gap)}
 .nogap #row2>*+*{margin-left:20px}
 .nogap .r2>*+*{margin-top:12px}
-.nogap #grid>*{margin:0 26px 26px 0}
+.nogap .grow>*+*{margin-left:26px}
 .nogap .g>*+*{margin-top:14px}
 .nogap #recentRow>*+*{margin-left:22px}
 </style>
@@ -154,7 +172,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
 <div id="row2"></div>
 <div id="hint"><i></i>More</div>
 </div>
-<div id="apps" class="sheet"><h1>All apps</h1><div id="grid"></div></div>
+<div id="apps" class="sheet"><h1>All apps<small><i></i>In the dock &middot; hold OK to add one</small></h1><div id="grid"><div id="gridIn"></div></div></div>
 <div id="recents" class="sheet"><h1>Recent apps</h1><div id="recentRow"></div><div id="recentHint">OK opens &middot; Down closes the app &middot; Back returns</div></div>
 <div id="menu"><h2 id="menuTitle"></h2><div id="menuRows"></div></div>
 <div id="toast"></div>
@@ -165,7 +183,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
   'use strict';
   var GH = window.Glasshouse || null;   /* added by Glasshouse; missing when the file is opened on its own */
   var D = window.DockData;
-  var KEY = { LEFT: 37, UP: 38, RIGHT: 39, DOWN: 40, OK: 13, BACK: 461, ESC: 27, BKSP: 8 };
+  var KEY = { LEFT: 37, UP: 38, RIGHT: 39, DOWN: 40, OK: 13, BACK: 461, ESC: 27, BKSP: 8, CHUP: 33, CHDOWN: 34 };
   var CACHE = 'glasshouse-dock-cache';   /* last settings and apps, to draw at once on the next start; named for 1.x, kept so an update draws at once too */
   var cfg = null, cat = null, dock = [], row2 = [], focus = { row: 0, i: 0 }, mode = 'home', gridItems = [], recentItems = [];
   var BOOT = new Date().getTime();       /* icons are cached a day by Glasshouse: fresh ones on each start */
@@ -445,7 +463,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
     for (var i = 0; i < all.length; i++) all[i].classList.remove('focus');
     var el;
     if (mode === 'menu') { var ms = document.querySelectorAll('.m'); for (var j = 0; j < ms.length; j++) ms[j].classList.toggle('focus', j === menu.i); }
-    if (mode === 'apps' || (mode === 'menu' && menu.from === 'apps')) el = document.querySelectorAll('.g')[focus.g || 0];
+    if (mode === 'apps' || (mode === 'menu' && menu.from === 'apps')) { el = document.querySelectorAll('.g')[focus.g || 0]; placeRing(); }
     else if (mode === 'menu') el = rowEls(0)[focus.i];
     else if (mode === 'recents') el = document.querySelectorAll('.rc')[focus.rc || 0];
     else el = rowEls(focus.row)[focus.i];
@@ -470,12 +488,17 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
       return paintFocus();
     }
     if (mode === 'apps') {
-      var per = Math.max(1, Math.floor(($('grid').clientWidth + 26) / 226)), n = gridItems.length, g = focus.g || 0;
-      if (d === 'left') g = Math.max(0, g - 1); else if (d === 'right') g = Math.min(n - 1, g + 1);
-      else if (d === 'up') g = g - per >= 0 ? g - per : g; else if (d === 'down') g = Math.min(n - 1, g + per);
+      var items = appGrid.items, g = focus.g || 0, it = items[g];
+      if (!it) return;
+      /* Left and Right run on from one row to the next; Up and Down keep to the column last moved to */
+      if (d === 'left' || d === 'right') { g = d === 'left' ? Math.max(0, g - 1) : Math.min(items.length - 1, g + 1); focus.gc = items[g].col; }
+      else {
+        var page = Math.max(1, Math.floor(appGrid.viewH / ROW_H) - 1);
+        var step = d === 'up' ? -1 : d === 'down' ? 1 : d === 'pageup' ? -page : page;
+        var to = appGrid.rows[Math.max(0, Math.min(appGrid.rows.length - 1, it.row + step))].items;
+        g = to[Math.min(focus.gc || 0, to.length - 1)];
+      }
       focus.g = g;
-      var el = document.querySelectorAll('.g')[g];
-      if (el && el.scrollIntoView) el.scrollIntoView(false);
       return paintFocus();
     }
     if (mode === 'recents') {
@@ -497,6 +520,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
   function opened(err) { if (err) toast(err.message && err.message !== 'Glasshouse is not answering' ? err.message : 'Could not open it'); }
   function open(kind, id) {
     if (!GH) return toast('Opens on the TV only');
+    if (kind === 'app') noteOpened(id);
     GH.open(kind, id, opened);
   }
   function activate(t) {
@@ -511,7 +535,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
   function ok() {
     if (mode === 'menu') { var it = menu.items[menu.i]; if (it && it.act) it.act(); return; }
     if (mode === 'apps') { var a = gridItems[focus.g || 0]; if (a) open('app', a.id); return; }
-    if (mode === 'recents') { var r = recentItems[focus.rc || 0]; if (r) api('/api/home/recents', 'POST', { action: 'open', id: r.id }); setMode('home'); return; }
+    if (mode === 'recents') { var r = recentItems[focus.rc || 0]; if (r) noteOpened(r.id); if (r) api('/api/home/recents', 'POST', { action: 'open', id: r.id }); setMode('home'); return; }
     activate(focus.row === 0 ? dock[focus.i] : row2[focus.i]);
   }
   function back() {
@@ -520,14 +544,96 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
     if (mode === 'down') { focus.row = 0; focus.i = Math.min(focus.i, dock.length - 1); return setMode('home'); }
     openRecents();
   }
+  /* ---- All apps: drawn once and kept laid out, hidden, until the apps, their order or the recently opened change ---- */
+  var RECENT = 'mantel-recent';   /* ids of the apps Mantel opened, newest first; one opened another way (a remote button, voice) is not seen */
+  var GAP = 26, TILE_W = 200 + GAP, ROW_H = 170 + GAP, INSET = 24;   /* .g and .grow's sizes; INSET matches #gridIn's padding */
+  var appGrid = { key: '', items: [], rows: [], y: 0, viewH: 0, soon: null };
+  function recentIds() {
+    try { var l = JSON.parse(localStorage.getItem(RECENT) || '[]'); return l instanceof Array ? l : []; } catch (e) { return []; }
+  }
+  function noteOpened(id) {
+    if (!id) return;
+    var l = recentIds().filter(function (x) { return x !== id; });
+    l.unshift(id);
+    try { localStorage.setItem(RECENT, JSON.stringify(l.slice(0, 16))); } catch (e) {}
+  }
+  function byTitle(a, b) { return String(a.title || a.id).toLowerCase().localeCompare(String(b.title || b.id).toLowerCase()); }
+  /* [{ title, apps }]: the recently opened, then the rest, then those Glasshouse's Home tab puts in More apps */
+  function appSections(cols) {
+    var shown = (cat.apps || []).filter(function (a) { return !a.hidden; }), az = cfg.allApps.order === 'az', out = [];
+    function ordered(list) { return az ? list.sort(byTitle) : list; }
+    var main = ordered(shown.filter(function (a) { return !a.folder; })), more = ordered(shown.filter(function (a) { return a.folder; }));
+    if (cfg.allApps.recent) {
+      var recent = recentIds().map(function (id) { return byId(shown, id); }).filter(Boolean).slice(0, cols);
+      if (recent.length) out.push({ title: 'Recently opened', apps: recent });
+    }
+    if (main.length) out.push({ title: out.length ? (az ? 'A to Z' : 'Apps') : '', apps: main });
+    if (more.length) out.push({ title: 'More apps', apps: more });
+    return out;
+  }
+  function buildApps() {
+    if (!cfg || !cat) return;
+    var grid = $('grid'), inner = $('gridIn'), cols = Math.max(1, Math.floor((grid.clientWidth - 2 * INSET + GAP) / TILE_W));
+    var secs = appSections(cols);
+    var key = cols + JSON.stringify(secs.map(function (s) { return [s.title, s.apps.map(function (a) { return [a.id, a.title, a.icon]; })]; }));
+    if (key === appGrid.key) return;
+    var html = '', items = [], rows = [];
+    secs.forEach(function (s) {
+      if (s.title) html += '<h2 class="gsec">' + esc(s.title) + '</h2>';
+      for (var i = 0; i < s.apps.length; i += cols) {
+        var row = { items: [], headed: i === 0 && !!s.title };
+        html += '<div class="grow">' + s.apps.slice(i, i + cols).map(function (a) {
+          var n = items.length, u = iconUrl(a), pic = u ? '<img src="' + esc(u) + '" alt="">' : '<b class="ph">' + esc(String(a.title || '?').charAt(0).toUpperCase()) + '</b>';
+          items.push({ app: a, row: rows.length, col: row.items.length }); row.items.push(n);
+          return '<button class="g" data-g="' + n + '">' + pic + '<span>' + esc(a.title) + '</span></button>';
+        }).join('') + '</div>';
+        rows.push(row);
+      }
+    });
+    inner.style.width = (cols * TILE_W - GAP) + 'px';
+    inner.innerHTML = html + '<div id="ring"></div>';
+    /* the layout is read here, once, so moving about reads none of it */
+    var rowList = inner.querySelectorAll('.grow'), tiles = inner.querySelectorAll('.g');
+    rows.forEach(function (r, i) { var el = rowList[i]; r.top = (r.headed ? el.previousSibling : el).offsetTop; r.bottom = el.offsetTop + el.offsetHeight; });
+    items.forEach(function (it, i) { it.x = tiles[i].offsetLeft; it.y = tiles[i].offsetTop; });
+    appGrid.key = key; appGrid.items = items; appGrid.rows = rows; appGrid.viewH = grid.clientHeight;
+    gridItems = items.map(function (it) { return it.app; });
+  }
+  /* built a little after the dock draws, so the first time All apps opens it is already there */
+  function buildAppsSoon() {
+    if (PREVIEW) return;
+    clearTimeout(appGrid.soon);
+    appGrid.soon = setTimeout(function () { if (!covered && mode !== 'apps' && mode !== 'menu' && mode !== 'settings') buildApps(); }, 1500);
+  }
+  function scrollAppsTo(y) {
+    var s = $('gridIn').style;
+    appGrid.y = y;
+    s.webkitTransform = s.transform = 'translate3d(0,' + (-y) + 'px,0)';
+  }
+  /* the ring onto the selected app, with its row, and its section's heading, in view */
+  function placeRing() {
+    var it = appGrid.items[focus.g || 0], ring = $('ring');
+    if (!it || !ring) return;
+    var row = appGrid.rows[it.row], y = appGrid.y, top = it.row === 0 ? 0 : row.top - INSET, bottom = row.bottom + INSET;
+    if (top < y) y = top; else if (bottom > y + appGrid.viewH) y = bottom - appGrid.viewH;
+    if (y !== appGrid.y) scrollAppsTo(y);
+    ring.style.webkitTransform = ring.style.transform = 'translate3d(' + it.x + 'px,' + it.y + 'px,0)';
+  }
+  function markDock() {
+    var list = dockList(), tiles = document.querySelectorAll('.g');
+    for (var i = 0; i < tiles.length; i++) tiles[i].classList.toggle('in', !!gridItems[i] && list.indexOf('app:' + gridItems[i].id) >= 0);
+  }
   function openApps() {
-    var apps = (cat.apps || []).filter(function (a) { return !a.hidden; });
-    gridItems = apps.filter(function (a) { return !a.folder; }).concat(apps.filter(function (a) { return a.folder; }));
-    $('grid').innerHTML = gridItems.map(function (a, i) {
-      var u = iconUrl(a), pic = u ? '<img src="' + esc(u) + '" alt="">' : '<b class="ph">' + esc(String(a.title || '?').charAt(0).toUpperCase()) + '</b>';
-      return '<button class="g" data-g="' + i + '">' + pic + '<span>' + esc(a.title) + '</span></button>';
-    }).join('');
-    focus.g = 0; setMode('apps');
+    buildApps();
+    markDock();
+    focus.g = 0; focus.gc = 0;
+    /* opens where it starts, without sliding there from where it was last */
+    var inner = $('gridIn');
+    inner.className = 'still';
+    scrollAppsTo(0);
+    setMode('apps');
+    inner.getBoundingClientRect();
+    inner.className = '';
   }
   /* recent apps: Glasshouse's own route, not part of its launcher calls; if it moves, Back shows a note */
   function openRecents() {
@@ -597,7 +703,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
     items.push({ label: 'Open', act: function () { closeMenu(); open('app', a.id); } });
     if (inDock) items.push({ label: 'Already in the dock', note: 'Place ' + (list.indexOf(entry) + 1) + ' of ' + list.length });
     else if (list.length >= 8) items.push({ label: 'Add to the dock', note: 'The dock is full: hold OK on a tile to take one out' });
-    else items.push({ label: 'Add to the dock', note: 'At the end, place ' + (list.length + 1), act: function () { var l = dockList(); l.push(entry); closeMenu(); saveHere({ apps: l }, a.title + ' added'); } });
+    else items.push({ label: 'Add to the dock', note: 'At the end, place ' + (list.length + 1), act: function () { var l = dockList(), g = document.querySelectorAll('.g')[focus.g || 0]; l.push(entry); closeMenu(); saveHere({ apps: l }, a.title + ' added'); if (g) g.classList.add('in'); } });
     openMenu(a.title, items, 'apps');
   }
   function longPress() {
@@ -654,6 +760,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
     if (k === KEY.LEFT) move('left'); else if (k === KEY.RIGHT) move('right');
     else if (k === KEY.UP) move('up'); else if (k === KEY.DOWN) move('down');
     else if (k === KEY.BACK || k === KEY.ESC || k === KEY.BKSP) back();
+    else if ((k === KEY.CHUP || k === KEY.CHDOWN) && mode === 'apps') move(k === KEY.CHUP ? 'pageup' : 'pagedown');   /* a page of All apps */
     else return;
     e.preventDefault();
   });
@@ -663,7 +770,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
     if (PREVIEW || !b || mode === 'settings') return;
     if (b.hasAttribute('data-m')) { menu.i = +b.getAttribute('data-m'); return paintFocus(); }
     if (mode === 'menu') return;
-    if (b.hasAttribute('data-g')) focus.g = +b.getAttribute('data-g');
+    if (b.hasAttribute('data-g')) { focus.g = +b.getAttribute('data-g'); focus.gc = appGrid.items[focus.g] ? appGrid.items[focus.g].col : 0; }
     else if (b.hasAttribute('data-rc')) focus.rc = +b.getAttribute('data-rc');
     else if (b.hasAttribute('data-row')) { var r = +b.getAttribute('data-row'); if (r !== focus.row) { focus.row = r; setMode(r ? 'down' : 'home'); } focus.i = +b.getAttribute('data-i'); }
     paintFocus();
@@ -686,6 +793,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
     if (nextCat) { cat = nextCat; catKey = ak; }
     if (!cfg || !cat) return;
     if (mode === 'home' || mode === 'down') render(); else needRender = true;
+    buildAppsSoon();
     try { localStorage.setItem(CACHE, JSON.stringify({ cfg: cfg, cat: cat })); } catch (e) {}
   }
   (function fromCache() {
