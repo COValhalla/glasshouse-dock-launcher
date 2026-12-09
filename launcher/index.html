@@ -525,7 +525,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
   function opened(err) { if (err) toast(err.message && err.message !== 'Glasshouse is not answering' ? err.message : 'Could not open it'); }
   function open(kind, id) {
     if (!GH) return toast('Opens on the TV only');
-    if (kind === 'app') noteOpened(id);
     GH.open(kind, id, opened);
   }
   function activate(t) {
@@ -540,7 +539,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
   function ok() {
     if (mode === 'menu') { var it = menu.items[menu.i]; if (it && it.act) it.act(); return; }
     if (mode === 'apps') { var a = gridItems[focus.g || 0]; if (a) open('app', a.id); return; }
-    if (mode === 'recents') { var r = recentItems[focus.rc || 0]; if (r) noteOpened(r.id); if (r) api('/api/home/recents', 'POST', { action: 'open', id: r.id }); setMode('home'); return; }
+    if (mode === 'recents') { var r = recentItems[focus.rc || 0]; if (r) api('/api/home/recents', 'POST', { action: 'open', id: r.id }); setMode('home'); return; }
     activate(focus.row === 0 ? dock[focus.i] : row2[focus.i]);
   }
   function back() {
@@ -549,37 +548,23 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
     if (mode === 'down') { focus.row = 0; focus.i = Math.min(focus.i, dock.length - 1); return setMode('home'); }
     openRecents();
   }
-  /* ---- All apps: drawn once and kept laid out, hidden, until the apps, their order or the recently opened change ---- */
-  var RECENT = 'mantel-recent';   /* ids of the apps Mantel opened, newest first; one opened another way (a remote button, voice) is not seen */
+  /* ---- All apps: drawn once and kept laid out, hidden, until the apps or their order change ---- */
   var GAP = 26, TILE_W = 200 + GAP, ROW_H = 170 + GAP, INSET = 24;   /* .g and .grow's sizes; INSET matches #gridIn's padding */
   var appGrid = { key: '', items: [], rows: [], y: 0, viewH: 0, soon: null };
-  function recentIds() {
-    try { var l = JSON.parse(localStorage.getItem(RECENT) || '[]'); return l instanceof Array ? l : []; } catch (e) { return []; }
-  }
-  function noteOpened(id) {
-    if (!id) return;
-    var l = recentIds().filter(function (x) { return x !== id; });
-    l.unshift(id);
-    try { localStorage.setItem(RECENT, JSON.stringify(l.slice(0, 16))); } catch (e) {}
-  }
   function byTitle(a, b) { return String(a.title || a.id).toLowerCase().localeCompare(String(b.title || b.id).toLowerCase()); }
-  /* [{ title, apps }]: the recently opened, then the rest, then those Glasshouse's Home tab puts in More apps */
-  function appSections(cols) {
+  /* [{ title, apps }]: the apps, then those Glasshouse's Home tab puts in More apps */
+  function appSections() {
     var shown = (cat.apps || []).filter(function (a) { return !a.hidden; }), az = cfg.allApps.order === 'az', out = [];
     function ordered(list) { return az ? list.sort(byTitle) : list; }
     var main = ordered(shown.filter(function (a) { return !a.folder; })), more = ordered(shown.filter(function (a) { return a.folder; }));
-    if (cfg.allApps.recent) {
-      var recent = recentIds().map(function (id) { return byId(shown, id); }).filter(Boolean).slice(0, cols);
-      if (recent.length) out.push({ title: 'Recently opened', apps: recent });
-    }
-    if (main.length) out.push({ title: out.length ? (az ? 'A to Z' : 'Apps') : '', apps: main });
+    if (main.length) out.push({ title: '', apps: main });
     if (more.length) out.push({ title: 'More apps', apps: more });
     return out;
   }
   function buildApps() {
     if (!cfg || !cat) return;
     var grid = $('grid'), inner = $('gridIn'), cols = Math.max(1, Math.floor((grid.clientWidth - 2 * INSET + GAP) / TILE_W));
-    var secs = appSections(cols);
+    var secs = appSections();
     var key = cols + JSON.stringify(secs.map(function (s) { return [s.title, s.apps.map(function (a) { return [a.id, a.title, a.icon]; })]; }));
     if (key === appGrid.key) return;
     var html = '', items = [], rows = [];

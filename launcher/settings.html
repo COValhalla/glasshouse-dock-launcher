@@ -356,8 +356,7 @@ input::placeholder{color:var(--w60)}
       '</select>');
     h += '<div class="note"><b>On the TV:</b> hold OK on a tile to move it or take it out, or on an app in All apps to add it to the dock.</div>';
     h += grp('All apps') +
-      choiceRow('Order', 'A to Z, or as the apps are arranged on Glasshouse’s Home tab. Apps put in More apps there come last, under their own heading.', 'allApps.order', [['az', 'A to Z'], ['glasshouse', 'As in Glasshouse']]) +
-      toggleRow('Recently opened', 'A row at the top of All apps with the apps last opened from the Home screen.', 'allApps.recent');
+      choiceRow('Order', 'A to Z, or as the apps are arranged on Glasshouse’s Home tab. Apps put in More apps there come last, under their own heading.', 'allApps.order', [['az', 'A to Z'], ['glasshouse', 'As in Glasshouse']]);
     return h + resetRow('dock');
   }
   function colorName(c) { for (var i = 0; i < TILE_COLORS.length; i++) if (TILE_COLORS[i][0] === c) return TILE_COLORS[i][1]; return c; }

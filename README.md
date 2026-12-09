@@ -63,7 +63,7 @@ Beyond the Looks you can pick four tile styles and three sizes, the background (
 |---|---|
 | Left, Right, OK | Move along the dock and open an app or input. |
 | Hold OK on a tile | Move it, or take it out of the dock. |
-| Down | Settings, and All apps: the apps you opened last, then the rest A to Z. Hold OK on an app there to add it to the dock. |
+| Down | Settings, and All apps, A to Z. Hold OK on an app there to add it to the dock. |
 | CH + and CH − | A page at a time in All apps. |
 | Back | Recent apps. |
 | Hold Home | LG's own Home screen. |

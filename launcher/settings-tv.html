@@ -284,7 +284,6 @@ html.peek,html.peek body{background:transparent}
     r.push(head('All apps'));
     r.push(choice('Order', 'allApps.order', [['az', 'A to Z'], ['glasshouse', 'As in Glasshouse']],
       'A to Z, or as the apps are arranged on Glasshouse’s Home tab. Apps put in More apps there come last, under their own heading. CH + and CH − move a page at a time.'));
-    r.push(toggle('Recently opened', 'allApps.recent', 'A row at the top of All apps with the apps last opened from the Home screen.'));
     return r.concat(resetRows('dock'));
   }
 

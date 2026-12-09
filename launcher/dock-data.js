@@ -18,8 +18,8 @@
   var DEFAULTS = {
     look: 'gallery',          // the Look last chosen (LOOKS below); the settings it sets can still be changed one by one
     apps: [],                 // "app:<id>" or "dev:<id>", up to 8; empty = the first six apps
-    row2: ['dock:settings', 'dock:allapps'],
-    allApps: { order: 'az', recent: true },   // order: az | glasshouse (as arranged on Glasshouse's Home tab); recent: a row of the apps last opened   // LG Home left the Down row in 1.2: a long press of Home opens it
+    row2: ['dock:settings', 'dock:allapps'],   // LG Home left the Down row in 1.2: a long press of Home opens it
+    allApps: { order: 'az' },  // az | glasshouse: as arranged on Glasshouse's Home tab
     style: 'tiles',           // tiles | glass | liquid | clear
     tileColors: {},           // entry -> "#rrggbb" (tiles style)
     icons: {},                // entry -> "/path" on the TV or an https:// address
@@ -158,7 +158,7 @@
     o.apps = entries(o.apps, 8);
     o.row2 = entries(o.row2, 6).filter(function (e) { return e !== 'dock:lghome'; });
     var aa = o.allApps || {};
-    o.allApps = { order: oneOf(aa.order, ['az', 'glasshouse'], 'az'), recent: aa.recent !== false };
+    o.allApps = { order: oneOf(aa.order, ['az', 'glasshouse'], 'az') };
     o.style = oneOf(o.style, ['tiles', 'glass', 'liquid', 'clear'], 'tiles');
     var tc = {};
     Object.keys(o.tileColors || {}).forEach(function (k) { if (ENTRY.test(k) && HEX.test(o.tileColors[k])) tc[k] = o.tileColors[k]; });
