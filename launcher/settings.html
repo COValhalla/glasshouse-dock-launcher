@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
-<title>Dock settings</title>
-<!-- Glasshouse Dock settings for a phone or computer on the same Wi-Fi:
+<title>Mantel settings</title>
+<!-- Mantel's settings for a phone or computer on the same Wi-Fi:
      http://<tv>:8080/home/launcher/settings.html. Laid out like Glasshouse's
      own web dashboard, so it reads as part of the same system. The TV has its
      own page, settings-tv.html. Every change is saved at once, through
@@ -197,8 +197,8 @@ input::placeholder{color:var(--w60)}
 </style>
 </head>
 <body>
-<div class="kick">Glasshouse Dock</div>
-<h1>Dock settings</h1>
+<div class="kick">Mantel</div>
+<h1>Settings</h1>
 <p class="lead" id="lead">Changes show on the TV within a few seconds.</p>
 <div class="seg nav" id="nav" role="group" aria-label="Sections"></div>
 <div id="live" aria-hidden="true"><div id="liveBox"><iframe id="liveFrame" tabindex="-1" title="The dock with these settings"></iframe></div></div>
@@ -486,7 +486,7 @@ input::placeholder{color:var(--w60)}
       row('Load a copy', 'Replaces every setting here with the ones in the file.',
         '<label class="btnlink" for="importFile">Choose file</label><input type="file" id="importFile" accept=".json,application/json" hidden>') +
       grp('About') +
-      row('Glasshouse Dock', 'A Glasshouse custom launcher, not part of Glasshouse itself. The same settings are on the TV: press Down on the dock, then Settings.',
+      row('Mantel', 'A Home screen for Glasshouse, not part of Glasshouse itself. The same settings are on the TV: press Down on the dock, then Settings.',
         '<span class="desc" style="margin:0">' + esc(version ? 'Version ' + version : '') + '</span>');
   }
 
@@ -561,8 +561,8 @@ input::placeholder{color:var(--w60)}
       return save(D.resetSection(cfg, name), 'Reset');
     }
     if (closest(e.target, 'data-export')) {
-      var blob = new Blob([JSON.stringify({ dock: cfg, from: 'Glasshouse Dock ' + version }, null, 1)], { type: 'application/json' });
-      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'glasshouse-dock-settings.json';
+      var blob = new Blob([JSON.stringify({ dock: cfg, from: 'Mantel ' + version }, null, 1)], { type: 'application/json' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'mantel-settings.json';
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
       return status('Saved a copy');
     }

@@ -1,12 +1,12 @@
 #!/bin/sh
-# Packs launcher/ into dist/glasshouse-dock-launcher.zip, for Glasshouse's
+# Packs launcher/ into dist/mantel.zip, for Glasshouse's
 # Home tab: Choose your launcher, Custom, Upload a launcher.
 # seed.json, if present beside this script, goes in too: the settings the
 # launcher starts with when Glasshouse has none saved for it yet.
 # NO_SEED=1 leaves it out (for a public release); OUT=path names the zip.
 set -e
 cd "$(dirname "$0")"
-OUT=${OUT:-dist/glasshouse-dock-launcher.zip}
+OUT=${OUT:-dist/mantel.zip}
 STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT
 cp -R launcher/. "$STAGE/"

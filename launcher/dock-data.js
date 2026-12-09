@@ -64,7 +64,7 @@
    */
   var LOOKS = [
     { id: 'gallery', name: 'Gallery',
-      blurb: 'The Apple TV feel: a painting, a new one every half hour, with a row of colour tiles along the bottom and the clock in the corner.',
+      blurb: 'A painting, a new one every half hour, with a row of colour tiles along the bottom and the clock in the corner.',
       set: { style: 'tiles', size: 'medium', position: 'bottom', bar: false, labels: 'focus', accent: '#ffffff', hint: true,
         wallpaper: { type: 'gallery', collection: 'paintings', value: 'rotate', every: 30, caption: true }, dim: 0.15,
         clock: { position: 'top-right', size: 'medium', seconds: false, date: true }, greeting: false,
@@ -340,7 +340,7 @@
     },
 
     /*
-     * The first time: the old Glasshouse Dock's settings, from its server if it
+     * The first time: the settings of Glasshouse Dock, the server patch Mantel began from, from its server if it
      * is still hooked into Glasshouse, else from seed.json beside this file
      * (a copy of the old dock's config.json, packed in by build.sh when present).
      */

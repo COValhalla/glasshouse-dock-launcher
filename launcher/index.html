@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=1920,initial-scale=1">
-<title>Glasshouse Dock</title>
-<!-- Glasshouse Dock as a Glasshouse custom launcher: one row of big app tiles over
+<title>Mantel</title>
+<!-- Mantel, a Glasshouse custom launcher: one row of big app tiles over
      a picture, a clock and the weather. Glasshouse adds /assets/home-kit.js to
      this page (window.Glasshouse); nothing in Glasshouse is changed.
-     ES5 script: webOS 4 and later. -->
+     ES5 script, for the TV's own browser. -->
 <style>
 *{box-sizing:border-box}
 html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080b12;color:#fff;font-family:"Outfit","Manrope",Arial,sans-serif}
@@ -166,7 +166,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
   var GH = window.Glasshouse || null;   /* added by Glasshouse; missing when the file is opened on its own */
   var D = window.DockData;
   var KEY = { LEFT: 37, UP: 38, RIGHT: 39, DOWN: 40, OK: 13, BACK: 461, ESC: 27, BKSP: 8 };
-  var CACHE = 'glasshouse-dock-cache';   /* last settings and apps, to draw at once on the next start */
+  var CACHE = 'glasshouse-dock-cache';   /* last settings and apps, to draw at once on the next start; named for 1.x, kept so an update draws at once too */
   var cfg = null, cat = null, dock = [], row2 = [], focus = { row: 0, i: 0 }, mode = 'home', gridItems = [], recentItems = [];
   var BOOT = new Date().getTime();       /* icons are cached a day by Glasshouse: fresh ones on each start */
   var covered = false;
