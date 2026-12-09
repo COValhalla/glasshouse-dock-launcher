@@ -122,6 +122,8 @@ html.peek,html.peek body{background:transparent}
 .peek .h-peek{display:none}
 .peek .h-qr svg{width:12vh;height:12vh}
 .peek #grid .th{width:16vh;height:9vh}
+/* the first draw on opening, where the last close left the list scrolled */
+.still #rows,.still #grid{-webkit-transition:none!important;transition:none!important}
 #flash{position:absolute;right:8vw;bottom:5vh;font-size:2.2vh;color:rgba(255,255,255,.85);opacity:0;transition:opacity .3s}
 #flash.on{opacity:1}
 #flash.bad{color:#ff6b6b}
@@ -155,6 +157,7 @@ html.peek,html.peek body{background:transparent}
   var START = new Date().getTime();
   var cfg = null, cat = { apps: [], inputs: [] }, paintings = [], version = '';
   var loadFailed = false;   /* never save defaults over settings that could not be read */
+  var saves = 0;   /* changes saved here, so a read that left before one does not undo it */
   var REPLACE = { apps: 1, row2: 1, tileColors: 1, icons: 1 };   /* saved whole, not merged */
 
   var TILE_COLORS = [['', 'The app’s own'], ['#9361f0', 'Purple'], ['#28a9f0', 'Blue'], ['#17336a', 'Navy'], ['#1f6d4a', 'Green'],
@@ -187,6 +190,7 @@ html.peek,html.peek body{background:transparent}
   function save(change, said) {
     if (loadFailed) return flash('Not saved: Glasshouse did not answer. Reopen settings and try again.', true);
     cfg = withChange(change);
+    saves++;
     trying = false; clearTimeout(tryTimer);
     dockDo('show', cfg, true);
     render();
@@ -209,6 +213,11 @@ html.peek,html.peek body{background:transparent}
     if (c) { trying = true; dockDo('show', c, false); }
     else if (trying) { trying = false; dockDo('show', cfg, false); }
   }
+  /* Inside the dock (index.html) this page is loaded ahead, hidden, and opened
+     by it with the settings and app list it has; on its own it loads them itself. */
+  var hosted = false;
+  try { hosted = window.parent !== window && !!(window.parent.DockLauncher && window.parent.DockLauncher.settingsLoaded); } catch (e) {}
+  var shown = !hosted;
   var peeking = false;
   function setPeek(on) {
     if (on === peeking) return;
@@ -542,7 +551,7 @@ html.peek,html.peek body{background:transparent}
 
   /* ---- drawing ---- */
   function render() {
-    if (!cfg) return;
+    if (!cfg || !shown) return;
     $('tabs').innerHTML = TABS.map(function (t, i) {
       return '<span class="tab' + (i === tab ? ' on' : '') + '" data-tab="' + i + '" data-label="' + esc(t.label) + '">' + esc(t.label) + '</span>';
     }).join('');
@@ -679,7 +688,7 @@ html.peek,html.peek body{background:transparent}
   }
 
   document.addEventListener('keydown', function (e) {
-    if (!cfg) return;
+    if (!cfg || !shown) return;
     var k = e.keyCode, v = view(), typing = document.activeElement && document.activeElement.id === 'cityQ';
     if (k === 461 || k === 27 || (k === 8 && !typing)) { e.preventDefault(); return goBack(); }
     if (k === 13) { e.preventDefault(); return ok(); }
@@ -718,10 +727,50 @@ html.peek,html.peek body{background:transparent}
   });
 
   /* ---- the clock, in the dock's own format ---- */
+  var tickTimer = 0;
   function tick() {
     var d = new Date(), h = d.getHours(), m = d.getMinutes(), twelve = cfg && cfg.clock.format === '12';
     $('clock').textContent = (twelve ? ((h % 12) || 12) : (h < 10 ? '0' : '') + h) + ':' + (m < 10 ? '0' : '') + m + (twelve ? (h < 12 ? ' AM' : ' PM') : '');
-    setTimeout(tick, (60 - d.getSeconds()) * 1000);
+    clearTimeout(tickTimer);
+    if (shown) tickTimer = setTimeout(tick, (60 - d.getSeconds()) * 1000);
+  }
+  /* held OK on a tile, then "Colour, icon and more": straight to that tile */
+  function toEntry(e) {
+    if (e && dockEntries().indexOf(e) >= 0) { tab = DOCK_TAB; stack = [entryView(e)]; stack[0].sel = 2; }
+  }
+
+  /* ---- opened and closed by the dock, when hosted ---- */
+  var opens = 0;
+  function openHosted(entry, c, list) {
+    cfg = copy(c); cat = copy(list); loadFailed = false;
+    tab = 0; stack = []; scroll = 0; adjusting = null; armed = ''; places = null; placeNote = '';
+    TABS.forEach(function (t) { t.sel = 0; });
+    trying = false; clearTimeout(tryTimer);
+    toEntry(entry);
+    shown = true;
+    tick();
+    document.body.className = 'still';
+    render();
+    document.body.offsetHeight;
+    document.body.className = '';
+    /* The dock's copy can be up to one poll old: a change made on a phone since is drawn when this answers,
+       unless one has been made here first. */
+    var at = ++opens, saved = saves;
+    D.load(function (err, fresh) {
+      if (at !== opens || !shown || saves !== saved) return;
+      if (err) { loadFailed = true; return flash('Glasshouse is not answering', true); }
+      if (JSON.stringify(fresh) === JSON.stringify(cfg)) return;
+      cfg = fresh;
+      dockDo('show', cfg, false);
+      tick();
+      render();
+    });
+  }
+  function hidden() {
+    shown = false; opens++;
+    clearTimeout(tickTimer); clearTimeout(tryTimer); trying = false; adjusting = null;
+    var q = $('cityQ'); if (q) q.blur();
+    peeking = false; document.documentElement.className = '';
   }
 
   function getJSON(url, cb) {
@@ -737,15 +786,17 @@ html.peek,html.peek body{background:transparent}
   if (!lanOrigin) getJSON('/api/caps', function (c) { if (c && /^https?:\/\/[^\/]+$/.test(c.origin || '')) { lanOrigin = c.origin; render(); } });
   getJSON('appinfo.json', function (a) { if (a && a.version) { version = a.version; render(); } });
   getJSON('gallery/gallery.json', function (g) { paintings = Array.isArray(g) ? g : []; render(); });
-  D.catalogue(function (err, c) {
+  if (hosted) {
+    window.MantelSettings = { open: openHosted, hidden: hidden };
+    dockDo('settingsLoaded');
+  } else D.catalogue(function (err, c) {
     if (!err && c) cat = c;
     D.load(function (err2, c2) {
       if (err2) { loadFailed = true; flash('Glasshouse is not answering', true); }
       cfg = c2;
       tick();
-      /* held OK on a tile, then "Colour, icon and more": straight to that tile */
-      var m = /^#entry=(.+)$/.exec(location.hash), e = m && decodeURIComponent(m[1]);
-      if (e && dockEntries().indexOf(e) >= 0) { tab = DOCK_TAB; stack = [entryView(e)]; stack[0].sel = 2; }
+      var m = /^#entry=(.+)$/.exec(location.hash);
+      toEntry(m && decodeURIComponent(m[1]));
       render();
     });
   });

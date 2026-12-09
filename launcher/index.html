@@ -153,8 +153,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
 .rc div{padding:16px 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rc.focus{transform:scale(1.05);box-shadow:0 0 0 4px var(--accent)}
 #recentHint{font-size:19px;opacity:.6;margin-top:20px}
-/* transparent: the settings page leaves a window onto the scene */
-#settings{position:absolute;top:0;left:0;width:100%;height:100%;border:0;z-index:30;background:transparent;display:none}
+/* transparent: the settings page leaves a window onto the scene. Loaded ahead and kept, hidden, like All apps */
+#settings{position:absolute;top:0;left:0;width:100%;height:100%;border:0;z-index:30;background:transparent;visibility:hidden}
+#settings.open{visibility:visible}
 #toast{position:absolute;left:50%;top:6%;transform:translateX(-50%);background:rgba(20,24,34,.9);padding:16px 28px;border-radius:14px;font-size:24px;display:none;z-index:40}
 /* older TV browsers (webOS 6 and before) have no gap in flex rows: margins instead, only there */
 .nogap #widgets>*+*{margin-top:6px}
@@ -595,7 +596,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
   function buildAppsSoon() {
     if (PREVIEW) return;
     clearTimeout(appGrid.soon);
-    appGrid.soon = setTimeout(function () { if (!covered && mode !== 'apps' && mode !== 'menu' && mode !== 'settings') buildApps(); }, 1500);
+    appGrid.soon = setTimeout(function () {
+      if (covered || mode === 'apps' || mode === 'menu' || mode === 'settings') return;
+      buildApps();
+      appGrid.soon = setTimeout(function () { if (!covered) prepareSettings(); }, 1500);   /* apart, so the two loads do not land in one frame */
+    }, 1500);
   }
   function scrollAppsTo(y) {
     var s = $('gridIn').style;
@@ -703,21 +708,49 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
     if (mode === 'apps') return appMenu();
   }
 
-  /* ---- settings: settings-tv.html in a frame over the dock, removed again on Back ---- */
-  function openSettings(entry) {
-    var f = document.createElement('iframe');
+  /* ---- settings: settings-tv.html in a frame over the dock ----
+     Loaded a little after the dock draws and kept, hidden, like All apps. Opening
+     hands it the settings and app list the dock already has, so it draws at once
+     rather than after a page load and two requests to Glasshouse. */
+  var settingsFrame = null, settingsReady = false, settingsWanted = null;
+  function prepareSettings() {
+    if (PREVIEW || settingsFrame) return;
+    var f = settingsFrame = document.createElement('iframe');
     f.id = 'settings';
-    f.src = 'settings-tv.html' + (entry ? '#entry=' + encodeURIComponent(entry) : '');
-    f.onload = function () { try { f.contentWindow.focus(); } catch (e) {} };
+    f.src = 'settings-tv.html';
+    /* the page calls settingsLoaded() as it runs, before this: without that it cannot be shown, so try again next time */
+    f.onload = function () {
+      if (settingsReady || settingsFrame !== f) return;
+      settingsFrame = null; f.parentNode.removeChild(f);
+      if (settingsWanted !== null) { settingsWanted = null; toast('Settings did not open'); }
+    };
     document.body.appendChild(f);
-    f.style.display = 'block';
+  }
+  function settingsLoaded() {
+    settingsReady = true;
+    if (settingsWanted !== null) { var e = settingsWanted; settingsWanted = null; showSettings(e); }
+  }
+  function openSettings(entry) {
+    if (settingsReady) return showSettings(entry);
+    /* not loaded yet: the Home screen stays as it is, its button lit, until it is; a key pressed meanwhile calls it off */
+    settingsWanted = entry || '';
+    prepareSettings();
+  }
+  function showSettings(entry) {
+    var f = settingsFrame, s = null;
+    try { s = f.contentWindow.MantelSettings; } catch (e) {}
+    if (!s || !cfg || !cat) return toast('Settings did not open');
     mode = 'settings';
     focus.row = 0; focus.i = Math.min(focus.i, Math.max(0, dock.length - 1));
-    if (cfg && cat) render();
+    document.documentElement.classList.remove('down');
+    paintFocus();
+    s.open(entry || '', cfg, cat);   /* draws, and shrinks this page beside it, in the same frame as it is shown */
+    f.className = 'open';
+    try { f.contentWindow.focus(); } catch (e) {}
   }
   function closeSettings() {
-    var f = $('settings');
-    if (f) { f.src = 'about:blank'; f.parentNode.removeChild(f); }
+    var f = settingsFrame;
+    if (f) { f.className = ''; try { f.contentWindow.MantelSettings.hidden(); } catch (e) {} }
     peeking = false; document.documentElement.classList.remove('peek');
     focus.row = 0; focus.i = Math.min(focus.i, Math.max(0, dock.length - 1));
     setMode('home');
@@ -739,6 +772,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
   document.addEventListener('keydown', function (e) {
     if (PREVIEW || mode === 'settings') return;
     var k = e.keyCode;
+    settingsWanted = null;
     poked();
     if (quiet) { wake(); e.preventDefault(); return; }   /* the first press only wakes the dock */
     if (k === KEY.OK) {
@@ -874,7 +908,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
      show(c, saved): draw with c. saved: c is what was just saved, so a poll
      that left before the save does not undo it; otherwise c is only tried
      (a Look under the TV's highlight), and the next show puts it back.
-     peek(on): the TV's settings leave room for the dock beside them. */
+     peek(on): the TV's settings leave room for the dock beside them.
+     settingsLoaded(): the TV's settings, loaded ahead, can be shown. */
   function show(c, saved) {
     if (!c) return;
     if (saved) {
@@ -889,7 +924,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
     peeking = !!on;
     document.documentElement.classList.toggle('peek', peeking);
   }
-  window.DockLauncher = { closeSettings: closeSettings, show: show, peek: peek };
+  window.DockLauncher = { closeSettings: closeSettings, show: show, peek: peek, settingsLoaded: settingsLoaded };
 })();
 </script>
 </body>
