@@ -142,6 +142,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
 #ring{position:absolute;left:0;top:0;width:214px;height:182px;margin:-6px 0 0 -7px;border-radius:21px;box-shadow:0 0 0 4px var(--accent);pointer-events:none;opacity:0;
   -webkit-transition:-webkit-transform .16s ease;transition:transform .16s ease}
 #apps.open #ring{opacity:1}
+/* Under All apps the Home screen is hidden rather than drawn behind a sheet it barely shows through:
+   on a B4 (webOS 10) opening and closing All apps took 0.5 CPU-s in place of 0.66, and moving about a fifth less */
+.sheeted #scene{visibility:hidden}
 .still,.still #ring{-webkit-transition:none!important;transition:none!important}
 #recents{top:auto;right:0;bottom:0;left:0;height:38%;padding:30px 70px;border-radius:28px 28px 0 0}
 #recentRow{display:flex;gap:22px}
@@ -474,7 +477,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
     if (needRender && cfg && cat && (m === 'home' || m === 'down')) { needRender = false; render(); }
     $('apps').className = 'sheet' + (m === 'apps' ? ' open' : '');
     $('recents').className = 'sheet' + (m === 'recents' ? ' open' : '');
-    document.documentElement.classList.toggle('down', m === 'down');
+    document.documentElement.classList.toggle('sheeted', m === 'apps' || (m === 'menu' && menu.from === 'apps'));
+    /* a sheet over the Home screen leaves it as it is: sliding the dock behind one, and back on Back, is unseen work */
+    if (m === 'home' || m === 'down') document.documentElement.classList.toggle('down', m === 'down');
     paintFocus();
   }
   function goHome() {
