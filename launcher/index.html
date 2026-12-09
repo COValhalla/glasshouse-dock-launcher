@@ -551,6 +551,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
   /* ---- All apps: drawn once and kept laid out, hidden, until the apps or their order change ---- */
   var GAP = 26, TILE_W = 200 + GAP, ROW_H = 170 + GAP, INSET = 24;   /* .g and .grow's sizes; INSET matches #gridIn's padding */
   var appGrid = { key: '', items: [], rows: [], y: 0, viewH: 0, soon: null };
+  /* the owner's own picture for an app, as the dock shows it, else the app's */
+  function ownIcon(a) { return cfg.icons['app:' + a.id] || iconUrl(a); }
   function byTitle(a, b) { return String(a.title || a.id).toLowerCase().localeCompare(String(b.title || b.id).toLowerCase()); }
   /* [{ title, apps }]: the apps, then those Glasshouse's Home tab puts in More apps */
   function appSections() {
@@ -565,7 +567,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
     if (!cfg || !cat) return;
     var grid = $('grid'), inner = $('gridIn'), cols = Math.max(1, Math.floor((grid.clientWidth - 2 * INSET + GAP) / TILE_W));
     var secs = appSections();
-    var key = cols + JSON.stringify(secs.map(function (s) { return [s.title, s.apps.map(function (a) { return [a.id, a.title, a.icon]; })]; }));
+    var key = cols + JSON.stringify(secs.map(function (s) { return [s.title, s.apps.map(function (a) { return [a.id, a.title, ownIcon(a)]; })]; }));
     if (key === appGrid.key) return;
     var html = '', items = [], rows = [];
     secs.forEach(function (s) {
@@ -573,7 +575,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
       for (var i = 0; i < s.apps.length; i += cols) {
         var row = { items: [], headed: i === 0 && !!s.title };
         html += '<div class="grow">' + s.apps.slice(i, i + cols).map(function (a) {
-          var n = items.length, u = iconUrl(a), pic = u ? '<img src="' + esc(u) + '" alt="">' : '<b class="ph">' + esc(String(a.title || '?').charAt(0).toUpperCase()) + '</b>';
+          var n = items.length, u = ownIcon(a), pic = u ? '<img src="' + esc(u) + '" alt="">' : '<b class="ph">' + esc(String(a.title || '?').charAt(0).toUpperCase()) + '</b>';
           items.push({ app: a, row: rows.length, col: row.items.length }); row.items.push(n);
           return '<button class="g" data-g="' + n + '">' + pic + '<span>' + esc(a.title) + '</span></button>';
         }).join('') + '</div>';
