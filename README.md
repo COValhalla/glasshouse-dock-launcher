@@ -6,7 +6,7 @@
 [![MIT licence](https://img.shields.io/badge/licence-MIT-white)](LICENSE)
 [![Needs Glasshouse 0.148+](https://img.shields.io/badge/Glasshouse-0.148%2B-white)](https://github.com/rorygallagher2024/glasshouse)
 
-![Mantel on an LG TV: four app tiles along the bottom over Hokusai's Great Wave, with the time, date and weather in the top right](docs/images/hero.jpg)
+![Mantel on an LG TV: three apps along the bottom over Hiroshige's Evening Snow at Kanbara, with the picture's title in the corner](docs/images/hero.jpg)
 
 **[Download Mantel](../../releases/latest)** · [Install](#install) · [The five Looks](#five-looks)
 
