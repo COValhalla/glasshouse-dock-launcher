@@ -74,7 +74,9 @@ The Magic Remote's pointer works too.
 
 **Is it safe?** Mantel is a web page that Glasshouse shows in place of LG's Home. It doesn't touch webOS, LG's apps or Glasshouse's files, and if it ever stops answering, Glasshouse puts LG's Home back by itself.
 
-**Which TVs?** It is tested on an LG OLED B4 with webOS 10.3. Older webOS versions are untested; webOS 4's browser may be too old to lay it out. If you try another model, please say how it went in [an issue](../../issues).
+**Which TVs?** It is tested on an LG OLED B4 with webOS 10.3. Older webOS versions are untested; webOS 4's browser may be too old to lay it out. If you try another model, please [say how it went](../../issues/new?template=2-tried-it.yml), whether it works well or not.
+
+**Something not right?** [Report a problem](../../issues/new?template=1-problem.yml) with your TV's model and webOS version: Glasshouse's dashboard shows both under **Metrics**, **System info**.
 
 **Does it need the internet?** Only for the weather, from [Open-Meteo](https://open-meteo.com), free and without an account. The pictures are in the zip.
 

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: A problem with Glasshouse
+    url: https://github.com/rorygallagher2024/glasshouse/issues
+    about: Problems that also happen with Glasshouse Home or LG Home as the launcher.
+  - name: Rooting the TV and installing Glasshouse
+    url: https://rorygallagher2024.github.io/glasshouse/install/
+    about: Glasshouse's install guide covers the Homebrew Channel and Glasshouse itself.

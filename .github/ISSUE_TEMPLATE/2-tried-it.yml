@@ -1,0 +1,50 @@
+name: I tried it on my TV
+description: Say how Mantel runs on your model, good or bad, so the list of tested TVs grows.
+title: "Tried on "
+labels: [tested TV]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Mantel is tested on one TV so far, so every report helps, including "works fine".
+
+        Glasshouse's dashboard shows your TV's details: open `http://<tv-ip>:8080/?tab=metrics&open=info` (**Metrics**, then **System info**). Mantel's version is at the bottom of its **More** tab in Settings.
+  - type: input
+    id: model
+    attributes:
+      label: TV model
+      description: System info, This TV, Model.
+      placeholder: e.g. OLED65B4PUA
+    validations:
+      required: true
+  - type: input
+    id: webos
+    attributes:
+      label: webOS version
+      description: System info, Software, webOS.
+      placeholder: e.g. 10.3.0
+    validations:
+      required: true
+  - type: input
+    id: mantel
+    attributes:
+      label: Mantel version
+      placeholder: e.g. 2.1.2
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: How does it run?
+      options:
+        - Works well
+        - Works, but feels slow
+        - Parts don't work
+        - Doesn't start
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything to add
+      description: What felt slow or didn't work, and which Look you used. A photo of the screen is welcome.
