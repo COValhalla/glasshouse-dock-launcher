@@ -27,6 +27,8 @@ Mantel is in Glasshouse's community catalog, so it installs from the dashboard:
 3. On Mantel's card, press **Install**, then **Use**.
 4. Press Home on the remote.
 
+![Mantel's card under Community launchers on Glasshouse's Home tab, with its picture, description and an Install button](docs/images/install-catalog.jpg)
+
 When a new version is out, Mantel's card offers **Update to** it, and your settings stay. To go back, choose **Glasshouse Home** or **LG Home** under **Choose your launcher**. **Remove** on Mantel's card deletes it and its settings.
 
 ### From the zip
