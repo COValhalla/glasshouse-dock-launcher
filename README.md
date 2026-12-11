@@ -4,11 +4,11 @@
 
 [![Latest release](https://img.shields.io/github/v/release/jubilant-slips/mantel?label=release&color=white)](../../releases/latest)
 [![MIT licence](https://img.shields.io/badge/licence-MIT-white)](LICENSE)
-[![Needs Glasshouse 0.148+](https://img.shields.io/badge/Glasshouse-0.148%2B-white)](https://github.com/rorygallagher2024/glasshouse)
+[![Needs Glasshouse 0.161+](https://img.shields.io/badge/Glasshouse-0.161%2B-white)](https://github.com/rorygallagher2024/glasshouse)
 
 ![Mantel on an LG TV: three apps along the bottom over Hiroshige's Evening Snow at Kanbara, with the picture's title in the corner](docs/images/hero.jpg)
 
-**[Download Mantel](../../releases/latest)** · [Install](#install) · [The five Looks](#five-looks)
+**[Install Mantel](#install)** · [The five Looks](#five-looks)
 
 - **Calm.** One row of your apps and inputs over a picture. No ads, no recommendations, nothing playing by itself.
 - **83 pictures to choose from**, all public domain: paintings from Giotto to Van Gogh, NASA's photographs of space, 1930s posters of the US national parks, Hiroshige's prints and botanical plates.
@@ -18,14 +18,20 @@
 
 ## Install
 
-You need an LG webOS TV rooted with the [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel), and [Glasshouse](https://github.com/rorygallagher2024/glasshouse) 0.148.0 or later. Glasshouse's [install guide](https://rorygallagher2024.github.io/glasshouse/install/) covers both.
+You need an LG webOS TV rooted with the [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel), and [Glasshouse](https://github.com/rorygallagher2024/glasshouse) 0.161.0 or later. Glasshouse's [install guide](https://rorygallagher2024.github.io/glasshouse/install/) covers both.
 
-1. Download `mantel.zip` from the [latest release](../../releases/latest).
-2. Open Glasshouse's dashboard in a browser (`http://<tv-ip>:8080/`). On the **Apps** tab, switch on **Install app from a URL or file**.
-3. On the **Home** tab, choose **Choose your launcher**, then **Custom**, then **Upload a launcher**, and pick the zip.
+Mantel is in Glasshouse's community catalog, so it installs from the dashboard:
+
+1. Open Glasshouse's dashboard in a browser (`http://<tv-ip>:8080/`) and go to the **Home** tab.
+2. Under **Choose your launcher**, choose **Custom**, then open **Community launchers**.
+3. On Mantel's card, press **Install**, then **Use**.
 4. Press Home on the remote.
 
-You can switch **Install app from a URL or file** off again afterwards. To update, upload a newer zip the same way; your settings stay. To go back, choose **Glasshouse Home** or **LG Home** under **Choose your launcher**.
+When a new version is out, Mantel's card offers **Update to** it, and your settings stay. To go back, choose **Glasshouse Home** or **LG Home** under **Choose your launcher**. **Remove** on Mantel's card deletes it and its settings.
+
+### From the zip
+
+On Glasshouse 0.148 to 0.160, download `mantel.zip` from the [latest release](../../releases/latest), switch on **Install app from a URL or file** on the **Apps** tab, then on the **Home** tab choose **Custom**, **Upload a launcher**, and pick the zip. Upload a newer zip the same way to update. A Mantel uploaded this way keeps its settings apart from one installed from the catalog.
 
 ## Five Looks
 
@@ -80,7 +86,7 @@ The Magic Remote's pointer works too.
 
 **Can I use my own pictures?** Upload them in Glasshouse's dashboard (Home tab, Background), then choose **Glasshouse** as Mantel's background, or the Glass Look.
 
-**Coming from Glasshouse Dock Launcher 1.x?** That was Mantel's earlier name. Upload `mantel.zip` over it; your settings stay.
+**Coming from Glasshouse Dock Launcher 1.x?** That was Mantel's earlier name. Upload `mantel.zip` over it, as in [From the zip](#from-the-zip), to keep your settings; installing from the catalog starts afresh.
 
 ## Development
 
