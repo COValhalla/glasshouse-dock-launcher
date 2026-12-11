@@ -44,4 +44,9 @@ Glasshouse may change these between releases. If one moves, the feature it serve
 - `GET /api/home/store`: picks up settings changed on a phone while the dock is open, because the kit reads storage only once per page load. If it moves, the kit's copy is used.
 - `/api/home/store` and `/api/home/catalogue`, from `settings.html` on a phone, which has no kit. These are the same routes the kit itself calls.
 - `/assets/fonts/` (Outfit and Manrope) and `/assets/qr.js`, Glasshouse's own fonts and QR encoder, for the settings pages. If they move, the pages use a plain font and the TV page shows no QR code.
-- `/api/caps`: the TV's address on the network, for the TV page's QR code. If it moves, no code is shown. Glasshouse's access key, which the same route gives, is never put in the code.
+- `/api/caps`: the TV's address on the network, for the TV page's QR codes, and Glasshouse's version, for a report. If it moves, no code is shown and the report leaves Glasshouse's version out. Glasshouse's access key, which the same route gives, is never read.
+- `/api/stats`, from the TV page: the TV's model and webOS version for a report, only when the TV's browser does not give them (`webOSSystem` or `PalmSystem`, `deviceInfo`). Glasshouse answers a page on the TV itself without its access key. If it moves, the report leaves them out.
+
+## Report a problem
+
+The TV page's **More**, **Report a problem** finds the TV's model, webOS version and Glasshouse's version, and how the dock ran on this page load (time to ready, frame rate while moving along it, the last script error), and saves them under the storage key `report`. Its code opens `settings.html#report` on a phone, which builds the link to the GitHub issue form from them: Glasshouse's QR encoder holds 78 characters, too few for a filled-in form. The person sends it from their own account. `reportUrl` in `dock-data.js` decides what goes in; never the weather's place, an address or a key. The field names are the `id`s in `.github/ISSUE_TEMPLATE/`.

@@ -526,8 +526,72 @@ html.peek,html.peek body{background:transparent}
       head('LG Home'),
       { label: 'Getting to LG Home', value: 'Hold Home', hint: 'Hold the remote’s Home button to open LG’s own Home. A short press always comes back to the dock.' },
       head('About'),
-      { label: 'Mantel', value: esc(version ? 'Version ' + version : ''), hint: 'A Home screen for Glasshouse. Not part of Glasshouse itself.' });
+      { label: 'Mantel', value: esc(version ? 'Version ' + version : ''), hint: 'A Home screen for Glasshouse. Not part of Glasshouse itself.' },
+      { label: 'Report a problem', value: 'Scan the code', qr: phoneUrl() && phoneUrl() + '#report', report: true,
+        hint: 'On a phone, GitHub’s form for Mantel with this TV’s details filled in' + (facts ? ': ' + factsText(facts) + '.' : '.') +
+          ' Add what happened, then send it from your own GitHub account. Nothing is sent from the TV.' + (phoneUrl() ? '' : ' The TV’s address is not known yet.') });
     return r;
+  }
+
+  /* ---- what a report on GitHub is filled in with (More, Report a problem) ----
+     Found when that row is first selected, and saved for settings.html, which
+     the code opens on a phone and which builds the link (dock-data.js). */
+  var glasshouseVersion = '', facts = null, gathered = false;
+  function factsText(f) {
+    return [f.model, f.webos && 'webOS ' + f.webos, version && 'Mantel ' + version, f.glasshouse && 'Glasshouse ' + f.glasshouse]
+      .filter(function (s) { return s; }).join(', ');
+  }
+  /* LG's browser says the model and webOS version itself, in this page or the dock's */
+  function browserInfo() {
+    var out = {}, wins = [window];
+    try { if (window.parent !== window && window.parent.location.host === location.host) wins.push(window.parent); } catch (e) {}
+    wins.forEach(function (w) {
+      try {
+        var s = w.webOSSystem || w.PalmSystem, i = s && s.deviceInfo;
+        if (typeof i === 'string') i = JSON.parse(i);
+        if (!i) return;
+        if (!out.model && /^[A-Z0-9][A-Z0-9.\-]{3,}$/i.test(i.modelName || '') && !/^webos/i.test(i.modelName)) out.model = i.modelName;
+        if (!out.webos && /^\d+(\.\d+)+$/.test(i.platformVersion || '')) out.webos = i.platformVersion;
+      } catch (e) {}
+    });
+    return out;
+  }
+  function measuredText() {
+    var m = null, errs = [D.lastError()], lines = [];
+    try {
+      var P = window.parent !== window && window.parent;
+      if (P && P.DockLauncher && P.DockLauncher.measured) m = P.DockLauncher.measured();
+      if (P && P.DockData && P.DockData.lastError) errs.push(P.DockData.lastError());
+    } catch (e) {}
+    if (m && m.shownMs !== null) lines.push('Dock ready ' + (m.shownMs < 1000 ? m.shownMs + ' ms' : (m.shownMs / 1000).toFixed(1) + ' s') + ' after its page started loading');
+    if (m && m.fps.length) {
+      var s = m.fps.slice().sort(function (a, b) { return a - b; });
+      lines.push('Moving along the dock: ' + s[Math.floor(s.length / 2)] + ' frames a second, lowest ' + s[0] + ', over ' + s.length + ' samples');
+    }
+    var err = errs.filter(function (x) { return x; }).sort(function (a, b) { return b.at - a.at; })[0];
+    if (err) lines.push('Last script error: ' + err.text);
+    return lines.length ? 'Measured by Mantel on the TV:\n- ' + lines.join('\n- ') : '';
+  }
+  function gatherReport() {
+    if (gathered) return;
+    gathered = true;
+    var f = browserInfo();
+    f.glasshouse = glasshouseVersion;
+    f.measured = measuredText();
+    if (f.model && f.webos) return keep(f);
+    /* Not said by this browser: Glasshouse's stats, which answer a page on the
+       TV itself without its access key. Only these two values are taken. */
+    getJSON('/api/stats', function (st) {
+      var model = st && st.device && st.device.model, webos = st && st.system && st.system.webos;
+      if (!f.model && model && model !== 'webOS TV') f.model = String(model);
+      if (!f.webos && webos) f.webos = String(webos);
+      keep(f);
+    });
+  }
+  function keep(f) {
+    facts = f;
+    D.saveReport(f);
+    render();
   }
 
   /* the last rows of a section: put it back as it came, with a second OK to be sure */
@@ -592,6 +656,7 @@ html.peek,html.peek body{background:transparent}
     if (el) follow(el.offsetTop, el.offsetHeight, $('rows'));
     hint(r);
     tryOn(r && r.tryIt ? withChange(r.tryIt()) : null, true);
+    if (r && r.report) gatherReport();
   }
   /* keep the selection clear of the list's edges, the way Glasshouse's rows move */
   function follow(top, h, box) {
@@ -744,6 +809,7 @@ html.peek,html.peek body{background:transparent}
   function openHosted(entry, c, list) {
     cfg = copy(c); cat = copy(list); loadFailed = false;
     tab = 0; stack = []; scroll = 0; adjusting = null; armed = ''; places = null; placeNote = '';
+    gathered = false;   /* a report's numbers are measured again */
     TABS.forEach(function (t) { t.sel = 0; });
     trying = false; clearTimeout(tryTimer);
     toEntry(entry);
@@ -782,8 +848,13 @@ html.peek,html.peek body{background:transparent}
   }
 
   /* On the TV this page is loaded from the loopback, so the address for a
-     phone comes from Glasshouse (/api/caps, which its own dashboard uses). */
-  if (!lanOrigin) getJSON('/api/caps', function (c) { if (c && /^https?:\/\/[^\/]+$/.test(c.origin || '')) { lanOrigin = c.origin; render(); } });
+     phone comes from Glasshouse (/api/caps, which its own dashboard uses), as
+     does Glasshouse's version, for a report. The access key in the same answer is not read. */
+  getJSON('/api/caps', function (c) {
+    if (!c) return;
+    if (typeof c.version === 'string') glasshouseVersion = c.version.slice(0, 40);
+    if (!lanOrigin && /^https?:\/\/[^\/]+$/.test(c.origin || '')) { lanOrigin = c.origin; render(); }
+  });
   getJSON('appinfo.json', function (a) { if (a && a.version) { version = a.version; render(); } });
   getJSON('gallery/gallery.json', function (g) { paintings = Array.isArray(g) ? g : []; render(); });
   if (hosted) {

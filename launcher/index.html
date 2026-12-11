@@ -235,7 +235,33 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
   }
   function toast(t) { var el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(function () { el.style.display = 'none'; }, 3200); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function hideBoot() { var b = $('boot'); if (b.style.opacity === '0') return; b.style.opacity = '0'; setTimeout(function () { b.style.display = 'none'; }, 220); }
+  function hideBoot() {
+    var b = $('boot');
+    if (b.style.opacity === '0') return;
+    if (measured.shownMs === null) measured.shownMs = now() - PAGE_START;
+    b.style.opacity = '0'; setTimeout(function () { b.style.display = 'none'; }, 220);
+  }
+
+  /* Measured for a report (settings, More, Report a problem), and kept only on
+     this page: how long the dock took to show, and the frame rate while moving
+     along it, sampled for 600 ms after each move. */
+  var PAGE_START = (window.performance && performance.timing && performance.timing.navigationStart) || now();
+  var measured = { shownMs: null, fps: [] };
+  var fpsUntil = 0;
+  function sampleFps() {
+    var raf = window.requestAnimationFrame || window.webkitRequestAnimationFrame, from = now(), frames = 0;
+    if (PREVIEW || !raf) return;
+    if (fpsUntil) { fpsUntil = from + 600; return; }   /* already sampling: run on while the moves do */
+    fpsUntil = from + 600;
+    raf(function frame() {
+      var t = now();
+      if (t < fpsUntil) { frames++; return raf(frame); }
+      fpsUntil = 0;
+      if (document.hidden) return;   /* frames are held back while hidden: no measure of the dock */
+      measured.fps.push(Math.round(frames * 1000 / (t - from)));
+      if (measured.fps.length > 30) measured.fps.shift();
+    });
+  }
 
   /* ---- what can be in the dock ---- */
   var ICONS = {
@@ -534,6 +560,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
     else if (d === 'right') focus.i = focus.i < len - 1 ? focus.i + 1 : 0;
     else if (d === 'down' && focus.row === 0) { focus.row = 1; focus.i = Math.min(focus.i, row2.length - 1); setMode('down'); return; }
     else if (d === 'up' && focus.row === 1) { focus.row = 0; focus.i = Math.min(focus.i, dock.length - 1); setMode('home'); return; }
+    if (d === 'left' || d === 'right') sampleFps();
     paintFocus();
   }
   function opened(err) { if (err) toast(err.message && err.message !== 'Glasshouse is not answering' ? err.message : 'Could not open it'); }
@@ -937,7 +964,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outlin
     peeking = !!on;
     document.documentElement.classList.toggle('peek', peeking);
   }
-  window.DockLauncher = { closeSettings: closeSettings, show: show, peek: peek, settingsLoaded: settingsLoaded };
+  window.DockLauncher = { closeSettings: closeSettings, show: show, peek: peek, settingsLoaded: settingsLoaded,
+    measured: function () { return { shownMs: measured.shownMs, fps: measured.fps.slice() }; } };
 })();
 </script>
 </body>

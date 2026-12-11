@@ -116,13 +116,17 @@ class H(BaseHTTPRequestHandler):
                 return self.send(200, open(f, 'rb').read(), ctype)
             data, ctype = tv_get(p)
             return self.send(200, data, ctype) if data else self.send(404, {'ok': False, 'error': 'not found'})
-        if p == '/api/caps':   # only the address a phone can reach; Glasshouse's token is never passed on
+        if p == '/api/caps':   # the address a phone can reach and Glasshouse's version; its token is never passed on
             data, _ = tv_get('/api/caps')
             try:
-                origin = json.loads(data).get('origin') if data else None
+                caps = json.loads(data) if data else {}
             except ValueError:
-                origin = None
-            return self.send(200, {'ok': True, 'origin': origin})
+                caps = {}
+            # without a TV, this server's own address, so the QR codes can be seen
+            origin = caps.get('origin') or (None if ARGS.tv else 'http://' + self.headers.get('Host', 'localhost'))
+            return self.send(200, {'ok': True, 'origin': origin, 'version': caps.get('version') or 'dev'})
+        if p == '/api/stats':   # a stand-in for the model and webOS version a report falls back on
+            return self.send(200, {'ok': True, 'device': {'model': 'OLED65B4PUA'}, 'system': {'webos': '10.3.2'}})
         if p == '/api/home/catalogue':
             data, _ = tv_get('/api/home/catalogue')
             c = json.loads(data) if data else FAKE_CATALOGUE

@@ -84,7 +84,7 @@ The Magic Remote's pointer works too.
 
 **Which TVs?** It is tested on an LG OLED B4 with webOS 10.3. Older webOS versions are untested; webOS 4's browser may be too old to lay it out. If you try another model, please [say how it went](../../issues/new?template=2-tried-it.yml), whether it works well or not.
 
-**Something not right?** [Report a problem](../../issues/new?template=1-problem.yml) with your TV's model and webOS version: Glasshouse's dashboard shows both under **Metrics**, **System info**.
+**Something not right?** On the TV, open Settings, **More**, **Report a problem** and scan the code: your phone opens GitHub's form with the TV's model, webOS and versions already filled in, ready for a sentence and your own account. Nothing is sent from the TV. Or [report a problem](../../issues/new?template=1-problem.yml) here, with the model and webOS version from Glasshouse's dashboard: **Metrics**, **System info**.
 
 **Does it need the internet?** Only for the weather, from [Open-Meteo](https://open-meteo.com), free and without an account. The pictures are in the zip.
 
