@@ -212,6 +212,7 @@ input::placeholder{color:var(--w60)}
   var $ = function (id) { return document.getElementById(id); };
   var START = new Date().getTime();
   var cfg = null, cat = { apps: [], inputs: [] }, paintings = [], version = '';
+  var report = null;   /* what the TV's settings page saved for a report on GitHub */
   var loadFailed = false;   /* never save defaults over settings that could not be read */
   var REPLACE = { apps: 1, row2: 1, tileColors: 1, icons: 1 };   /* saved whole, not merged */
 
@@ -224,7 +225,7 @@ input::placeholder{color:var(--w60)}
   var SYSTEM = /^(com\.webos\.|com\.lge\.|org\.webosbrew\.|com\.tvweb\.|com\.palm\.)/;
   /* the same four as on the TV; the preview shows on all but More */
   var SECTIONS = [['look', 'Look'], ['dock', 'Dock'], ['clock', 'Clock & weather'], ['more', 'More']];
-  var OLD = { weather: 'clock', background: 'look', quiet: 'look', glasshouse: 'more', about: 'more' };   /* addresses from before 1.4 */
+  var OLD = { weather: 'clock', background: 'look', quiet: 'look', glasshouse: 'more', about: 'more', report: 'more' };   /* addresses from before 1.4 */
   var FOLDED = { background: 1, quiet: 1 };   /* those were whole sections: they open Customise */
   /* what each Look's drawing shows behind it */
   var PREVIEW_ART = { gallery: 'katsushika-hokusai-the-great-wave-off-kanagawa.jpg', frame: 'hiroshige-kanbara-evening-snow.jpg', clock: 'nasa-earthrise.jpg' };
@@ -489,7 +490,16 @@ input::placeholder{color:var(--w60)}
         '<label class="btnlink" for="importFile">Choose file</label><input type="file" id="importFile" accept=".json,application/json" hidden>') +
       grp('About') +
       row('Mantel', 'A Home screen for Glasshouse, not part of Glasshouse itself. The same settings are on the TV: press Down on the dock, then Settings.',
-        '<span class="desc" style="margin:0">' + esc(version ? 'Version ' + version : '') + '</span>');
+        '<span class="desc" style="margin:0">' + esc(version ? 'Version ' + version : '') + '</span>') +
+      '<div id="report"></div>' +
+      row('Report a problem', 'GitHub’s form for Mantel, ' + (report && report.model
+          ? 'with this TV’s details filled in: ' + [report.model, report.webos && 'webOS ' + report.webos, version && 'Mantel ' + version,
+            report.glasshouse && 'Glasshouse ' + report.glasshouse].filter(function (x) { return x; }).join(', ') + (report.measured ? ', and how fast the dock ran' : '') + '.'
+          : 'with Mantel’s version filled in. For the TV’s model and webOS too, scan the code on the TV: Settings, More, Report a problem.') +
+        ' Add what happened, then send it from your own GitHub account. Nothing is sent until you do.',
+        '<a class="btnlink" href="' + esc(D.reportUrl('problem', report, cfg, version)) + '" target="_blank" rel="noopener">Report</a>') +
+      row('Tried it on your TV?', 'Say how Mantel runs on this model, good or bad, so the list of tested TVs grows. Filled in the same way.',
+        '<a class="btnlink" href="' + esc(D.reportUrl('tried', report, cfg, version)) + '" target="_blank" rel="noopener">Say how it runs</a>');
   }
 
   var RENDER = { dock: dockSection, look: lookSection, clock: clockSection, more: moreSection };
@@ -641,6 +651,9 @@ input::placeholder{color:var(--w60)}
 
   window.addEventListener('hashchange', function () { go(location.hash.slice(1)); });
   section = location.hash.slice(1);
+  /* the code on the TV's Report a problem: More, scrolled to it */
+  var toReport = section === 'report';
+  if (toReport) section = 'more';
   if (FOLDED[section]) custom = true;
   section = OLD[section] || section;
   if (!RENDER[section]) section = 'look';
@@ -652,6 +665,12 @@ input::placeholder{color:var(--w60)}
       if (err2) { loadFailed = true; status('Glasshouse is not answering', true); $('lead').textContent = 'Glasshouse did not answer, so nothing here can be saved. Reload to try again.'; }
       cfg = c2;
       draw();
+      D.loadReport(function (f) {
+        report = f;
+        if (section === 'more') draw();
+        if (toReport && $('report')) $('report').scrollIntoView();
+        toReport = false;
+      });
     });
   });
 })();

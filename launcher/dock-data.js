@@ -310,6 +310,45 @@
     return null;
   }
 
+  /*
+   * A report on GitHub, through the issue forms in .github/ISSUE_TEMPLATE.
+   * The TV's settings page finds the TV's details and saves them under
+   * "report"; settings.html, which a phone opens from that page's code, builds
+   * the link, because Glasshouse's QR codes hold 78 characters, too few for a
+   * filled-in form. The person opens it and sends it from their own account:
+   * nothing is sent from the TV. Only these fields go in, never the weather's
+   * place, an address or a key.
+   */
+  var REPORT_KEY = 'report';
+  var ISSUES = 'https://github.com/jubilant-slips/mantel/issues/new';
+  var STYLE_NAMES = { tiles: 'colour tiles', glass: 'glass', liquid: 'liquid glass', clear: 'icons only' };
+  function lookText(c) {
+    return lookOf(c.look).name + ', ' + (STYLE_NAMES[c.style] || c.style) + (lookChanged(c) ? ', some of it changed' : '');
+  }
+  /* kind: 'problem' or 'tried'; facts as saved under "report"; c the settings */
+  function reportUrl(kind, facts, c, version) {
+    var f = facts || {}, q;
+    /* the empty lines first leave the top of a text box for the person's own words */
+    if (kind === 'tried') {
+      var notes = [c ? 'Look: ' + lookText(c) + '.' : '', f.measured || ''].filter(function (s) { return s; }).join('\n\n');
+      q = { template: '2-tried-it.yml', title: f.model ? 'Tried on ' + f.model : '', notes: notes ? '\n\n\n' + notes : '' };
+    } else q = { template: '1-problem.yml', glasshouse: f.glasshouse, look: c ? lookText(c) : '', what: f.measured ? '\n\n\n' + f.measured : '' };
+    q.model = f.model; q.webos = f.webos; q.mantel = version;
+    return ISSUES + '?' + Object.keys(q).filter(function (k) { return q[k]; }).map(function (k) {
+      return k + '=' + encodeURIComponent(String(q[k]).slice(0, 1500));
+    }).join('&');
+  }
+
+  /* The last script error on this page, for a report: its message, and its
+     file's own name and line, with any address taken out. */
+  var lastError = null;
+  window.addEventListener('error', function (e) {
+    var text = String((e && e.message) || '').replace(/https?:\/\/\S+/g, '…').replace(/\b\d{1,3}(\.\d{1,3}){3}\b/g, '…');
+    if (!text || /^Script error\.?$/.test(text)) return;   /* another origin's, which says nothing more */
+    var file = String((e && e.filename) || '').split(/[?#]/)[0].split('/').pop();
+    lastError = { text: text.slice(0, 200) + (file ? ' (' + file + (e.lineno ? ':' + e.lineno : '') + ')' : ''), at: new Date().getTime() };
+  });
+
   var DockData = {
     DEFAULTS: DEFAULTS,
     SECTIONS: SECTIONS,
@@ -325,6 +364,19 @@
     glasshouseApp: glasshouseApp,
     merge: merge,
     kit: kit,
+    reportUrl: reportUrl,
+    lastError: function () { return lastError; },
+
+    /* cb(facts or null): what the TV's settings page last found for a report */
+    loadReport: function (cb) {
+      readStore(function (err, values) { var f = !err && values[REPORT_KEY]; cb(f && typeof f === 'object' ? f : null); });
+    },
+    saveReport: function (facts, cb) {
+      var g = kit();
+      cb = cb || function () {};
+      if (g) return g.storage.set(REPORT_KEY, facts, function (err) { cb(err || null); });
+      request('POST', '/api/home/store', { key: REPORT_KEY, value: facts }, function (err) { cb(err || null); });
+    },
 
     /* cb(err, config, found): found false when nothing was saved yet. */
     load: function (cb) {
