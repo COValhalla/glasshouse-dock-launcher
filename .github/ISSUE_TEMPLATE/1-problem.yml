@@ -1,0 +1,75 @@
+name: Something's wrong
+description: Mantel is slow, looks wrong, or doesn't do what it should on your TV.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. Each TV runs Mantel a little differently, so your TV's details matter most.
+
+        Glasshouse's dashboard has them all: open `http://<tv-ip>:8080/?tab=metrics&open=info` (**Metrics**, then **System info**). Mantel's version is at the bottom of its **More** tab in Settings.
+
+        If the same thing happens with **Glasshouse Home** or **LG Home** chosen as the launcher, it is probably Glasshouse's: please report it [there](https://github.com/rorygallagher2024/glasshouse/issues) instead.
+  - type: input
+    id: model
+    attributes:
+      label: TV model
+      description: System info, This TV, Model.
+      placeholder: e.g. OLED65B4PUA
+    validations:
+      required: true
+  - type: input
+    id: webos
+    attributes:
+      label: webOS version
+      description: System info, Software, webOS.
+      placeholder: e.g. 10.3.0
+    validations:
+      required: true
+  - type: input
+    id: mantel
+    attributes:
+      label: Mantel version
+      placeholder: e.g. 2.1.2
+    validations:
+      required: true
+  - type: input
+    id: glasshouse
+    attributes:
+      label: Glasshouse version
+      description: System info, Software, Glasshouse.
+      placeholder: e.g. 0.161.0
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of problem?
+      options:
+        - Slow or stutters
+        - Looks wrong
+        - A button or the remote does nothing
+        - Settings, on the TV or a phone
+        - The pictures or the weather
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: |
+        What you did, what you saw, and what you expected. For slowness, say where: starting up, moving along the dock, All apps, a picture changing, or Settings.
+    validations:
+      required: true
+  - type: textarea
+    id: screen
+    attributes:
+      label: Photo or video of the screen
+      description: A phone photo is fine. Drag it in here.
+  - type: input
+    id: look
+    attributes:
+      label: Look and tile style
+      description: Only if it seems to depend on them.
+      placeholder: e.g. Glass, liquid glass tiles
